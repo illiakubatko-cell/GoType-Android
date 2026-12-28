@@ -308,7 +308,7 @@ function loadWL(m,pr){
    const lib=await import('https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.79/+esm');
    try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}
    let c=false;try{c=await lib.hasModelInCache(m,wlCfg(lib).appConfig)}catch(_){}
-   return lib.CreateMLCEngine(m,{...wlCfg(lib),initProgressCallback:p=>{const v=Math.round((p.progress||0)*100);pr(c?'⏳ Модель уже скачана, запускаю: '+v+'%':'⏳ Скачиваю модель (один раз): '+v+'%')}});
+   return lib.CreateMLCEngine(m,{...wlCfg(lib),initProgressCallback:p=>{const v=Math.max(0,Math.min(100,Math.round((p.progress||0)*100)));const stage=String(p.text||'Загружаю модель и подготавливаю память');pr((c?'⏳ Запуск из кэша':'⏳ Загрузка Qwen')+' · '+v+'%\n'+stage)}} ,{context_window_size:2048});
   })()};
   WL.p.catch(()=>{if(WL&&WL.m===m)WL=null});
  }
@@ -349,7 +349,9 @@ async function webAI(e,msgs,sys,onTok,sig){
  let eng=null,um='';
  if(ad){
   const f16=ad.features&&ad.features.has('shader-f16'),bad=wlBad(),fx=m=>f16?m:m.replace('q4f16_1','q4f32_1');
-  const cand=(IOS?['Qwen2.5-0.5B-Instruct-q4f16_1-MLC']:[e.m,'Qwen2.5-1.5B-Instruct-q4f16_1-MLC','Qwen2.5-0.5B-Instruct-q4f16_1-MLC']).map(fx).filter((m,i,a)=>a.indexOf(m)===i&&!bad.includes(m));
+  const small='Qwen2.5-0.5B-Instruct-q4f16_1-MLC';
+  const androidWebView=/Android/i.test(navigator.userAgent);
+  const cand=(IOS?[small]:androidWebView?[small]:[e.m,'Qwen2.5-1.5B-Instruct-q4f16_1-MLC',small]).map(fx).filter((m,i,a)=>a.indexOf(m)===i&&!bad.includes(m));
   for(const m of cand){
    if(sig.aborted)throw abortEr();
    try{wlRun(m);eng=await loadWL(m,pr);um=m;break}
@@ -362,7 +364,7 @@ async function webAI(e,msgs,sys,onTok,sig){
  sig.addEventListener('abort',()=>{try{eng.interruptGenerate()}catch(_){}});
  try{
   wlRun(um);
-  const st=await eng.chat.completions.create({messages:/gemma/i.test(um)?Q.map((m,i)=>i?m:{...m,content:SP+'\n\n'+m.content}):[{role:'system',content:SP},...Q],stream:true,max_tokens:1024});
+  const st=await eng.chat.completions.create({messages:/gemma/i.test(um)?Q.map((m,i)=>i?m:{...m,content:SP+'\n\n'+m.content}):[{role:'system',content:SP},...Q],stream:true,max_tokens:512});
   for await(const c of st){if(sig.aborted)break;const t=c.choices[0]&&c.choices[0].delta&&c.choices[0].delta.content;if(t)onTok(t)}
  }catch(er){if(!sig.aborted&&/device|lost|memory|oom|buffer/i.test(er.message||'')){wlMark(um);WL=null}throw er}
  finally{wlRun(null)}
@@ -803,7 +805,7 @@ function rEng(){const b=$('el'),y=b.scrollTop;b.textContent='';
   const nm=h('b');nm.textContent=(i+1)+'. '+e.n;const s=stat(e),st=h('span','chip');st.textContent=s[0];st.dataset.k=s[1];
   top.append(tg,nm,st,btn('↑',()=>mv(i,-1)),btn('↓',()=>mv(i,1)),btn('✕',()=>{S.eng.splice(i,1);save();rEng()}));
   if(e.t==='local'){const s=h('small');s.textContent='Работает прямо в файле, без интернета и ключей. Это не нейросеть, а набор правил: считает, переводит единицы, знает время, шутит, помнит заметки.';s.style.margin='0';d.append(top,s);b.append(d);return}
-  if(e.t==='webllm'){const s=h('small');s.textContent='Настоящая нейросеть Qwen 2.5 от Alibaba, работает на твоём устройстве: бесплатно, без ключа. Если есть WebGPU (Chrome и Edge на Android, Safari 26+), используется видеокарта; если слабая — сама берётся модель поменьше; если WebGPU нет совсем (например, в Android WebView), включается лёгкая модель на процессоре — медленнее, но работает. Скачивается один раз, потом берётся из кэша.';s.style.margin='0';d.append(top,inp(e.m,'модель','text',v=>{e.m=v;WL=null;delete S.cool[e.id]}),s);b.append(d);return}
+  if(e.t==='webllm'){const s=h('small');s.textContent='Настоящая нейросеть Qwen 2.5 от Alibaba, работает на устройстве бесплатно и без ключа. В Android WebView для снижения нагрузки выбирается компактная версия 0.5B, а если WebGPU недоступен — лёгкая CPU-версия. На других платформах сначала пробуется выбранная модель, затем уменьшенные варианты. Скачивается один раз и берётся из кэша. Подготовка после 100% может продолжаться; приложение показывает текущий этап.';s.style.margin='0';d.append(top,inp(e.m,'модель','text',v=>{e.m=v;WL=null;delete S.cool[e.id]}),s);b.append(d);return}
   d.append(top,inp(e.m,'модель','text',v=>{e.m=v;delete S.cool[e.id]}),inp(e.k,'API-ключ','password',v=>{e.k=v;delete S.cool[e.id]}));
   if(e.b==='https://'||e.c){e.c=1;d.append(inp(e.b,'адрес API (…/v1)','text',v=>{e.b=v.replace(/\/$/,'')}))}
   b.append(d)});b.scrollTop=y}
