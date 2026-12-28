@@ -230,6 +230,12 @@ const runJs=code=>new Promise(done=>{const out=[];
  const tm=setTimeout(()=>end('\nОстановлено: дольше 10 секунд'),10000);
  w.onmessage=e=>{if(e.data.end)end('');else if(out.length<200)out.push(e.data.l)};w.onerror=e=>end('\nОшибка: '+e.message);w.postMessage(code)});
 Object.assign(TL,{
+ project_folder:{ph:1,d:'project_folder {} — выбрать папку проекта через системное окно Android (доступ сохраняется)',f:a=>phone('project_folder',a)},
+ project_list:{ph:1,d:'project_list {"path":"src"} — список файлов внутри выбранной папки проекта; пустой путь означает корень',f:a=>phone('project_list',a)},
+ project_read:{ph:1,d:'project_read {"path":"app/src/main/AndroidManifest.xml"} — прочитать текстовый файл проекта',f:a=>phone('project_read',a)},
+ project_search:{ph:1,d:'project_search {"query":"MainActivity","path":"app/src"} — найти текст в файлах проекта (путь необязателен)',f:a=>phone('project_search',a)},
+ project_write:{ph:1,d:'project_write {"path":"app/src/main/Example.kt","content":"..."} — создать или заменить файл проекта; Android спросит подтверждение',f:a=>phone('project_write',a)},
+ project_patch:{ph:1,d:'project_patch {"path":"app/src/main/Example.kt","find":"старый текст","replace":"новый текст"} — заменить ровно одно совпадение; при 0 или 2+ совпадениях файл останется без изменений',f:a=>phone('project_patch',a)},
  write_file:{mx:1,d:'write_file {"name":"main.js","content":"..."} — создать или перезаписать файл (полное содержимое)',f:a=>{const n=String(a.name||'').trim();if(!n||n==='__proto__')return'Ошибка: неверное имя';const t=String(a.content??'');if(t.length>200000)return'Ошибка: файл слишком большой';const old=has(n)?fls()[n]:null;fls()[n]=t;try{localStorage.setItem('gt',JSON.stringify(S))}catch(e){if(old===null)delete fls()[n];else fls()[n]=old;return'Ошибка: не хватает места'}return'сохранено: '+n}},
  read_file:{mx:1,d:'read_file {"name":"main.js"} — прочитать файл',f:a=>has(a.name)?fls()[a.name]:'Ошибка: файла нет'},
  list_files:{mx:1,d:'list_files {} — список файлов',f:()=>Object.keys(fls()).join('\n')||'файлов нет'},
@@ -282,7 +288,7 @@ function cls(er,e){const s=er.status||0,m=(er.message||'').toLowerCase();
 function ctx(c){let n=0;const o=[];
  for(let i=c.m.length-1;i>=0;i--){const m=c.m[i];if(m.role!=='user'&&m.role!=='assistant')continue;n+=m.content.length;if(n>60000&&o.length)break;o.unshift({role:m.role,content:m.content})}
  while(o.length&&o[0].role!=='user')o.shift();return o}
-const MAXP='Ты MaxCode — режим агента в GoType: выполняешь задачи пользователя с помощью инструментов и пишешь код. Код на JavaScript сохраняй в файлы, запускай через run_js, читай вывод и исправляй ошибки. Отвечай на языке пользователя. Давай полный рабочий код без пропусков и заглушек, в блоках с указанием языка. При исправлении сначала назови причину ошибки. Если не хватает важных данных (движок, версия, текст ошибки), спроси. Не утверждай, что код проверен, если ты его не запускал.';
+const MAXP='Ты MaxCode — режим агента в GoType: выполняешь задачи пользователя с помощью инструментов и пишешь код. Для реального проекта сначала выбери папку project_folder, изучи project_list/project_read/project_search, затем вноси минимальные изменения через project_patch или project_write. Перед записью Android покажет подтверждение. Не заявляй, что проект собрался или тесты прошли, если фактически не запускал сборку/тесты. Для JavaScript сохраняй код в виртуальные файлы, запускай через run_js и читай вывод. Отвечай на языке пользователя. Давай полный рабочий код без пропусков и заглушек. При исправлении сначала назови причину ошибки. Если не хватает важных данных, спроси.';
 const sysP=sw=>(S.mode==='max'?MAXP:'Ты GoType — умный ассистент. Отвечай на языке пользователя, по делу, используй Markdown.')+cfgP()+(S.mem?'\n\nПамять о пользователе (учитывай всегда):\n'+S.mem:'')+(S.mode==='max'?agentP():'')+(sw?'\n\nДиалог начала другая модель — продолжай с того же места, без извинений.':'');
 let WL=null,TJ=null;
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);

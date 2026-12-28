@@ -3,6 +3,7 @@ package com.gotype.app
 import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import androidx.core.content.FileProvider
+import androidx.documentfile.provider.DocumentFile
 import java.io.File
 import android.app.AlertDialog
 import android.content.ClipData
@@ -54,6 +55,7 @@ class MainActivity : AppCompatActivity() {
     private var params: WindowManager.LayoutParams? = null
     private var picking = false
     private var exportText = ""
+    private var pendingFolderId: String? = null
     private val wm by lazy { applicationContext.getSystemService(Context.WINDOW_SERVICE) as WindowManager }
     private val prefs by lazy { getSharedPreferences("gotype", Context.MODE_PRIVATE) }
 
@@ -70,6 +72,25 @@ class MainActivity : AppCompatActivity() {
             if (uri != null) runCatching {
                 contentResolver.openOutputStream(uri)?.use { it.write(exportText.toByteArray()) }
             }
+        }
+
+    private val projectFolderResult =
+        registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+            picking = false
+            val id = pendingFolderId
+            pendingFolderId = null
+            if (id == null) return@registerForActivityResult
+            if (uri == null) {
+                reply(id, false, "выбор папки отменён")
+                return@registerForActivityResult
+            }
+            runCatching {
+                contentResolver.takePersistableUriPermission(
+                    uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                )
+                prefs.edit().putString("project_tree_uri", uri.toString()).apply()
+                reply(id, true, "папка проекта выбрана: ${DocumentFile.fromTreeUri(this, uri)?.name ?: "папка"}")
+            }.onFailure { reply(id, false, "не удалось сохранить доступ к папке: ${it.message}") }
         }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -308,7 +329,11 @@ class MainActivity : AppCompatActivity() {
         "map" -> "Найти на карте: ${a.optString("query")}"
         "copy" -> "Скопировать текст в буфер обмена:\n«${a.optString("text").take(200)}»"
         "pydroid" -> "Создать файл ${pyName(a)} и открыть в Pydroid 3:\n\n${a.optString("code")}"
+        "project_folder" -> "Выбрать папку проекта. MaxCode сможет читать и изменять файлы внутри неё."
+        "project_write" -> "Сохранить файл ${a.optString("path")} (${a.optString("content").length} символов). Существующий файл будет заменён."
+        "project_patch" -> "Заменить один фрагмент в ${a.optString("path")}:\n${a.optString("find").take(240)}\n→\n${a.optString("replace").take(240)}"
         "battery" -> ""   // только чтение, подтверждение не нужно
+        "project_list", "project_read", "project_search" -> "" // чтение выбранной пользователем папки
         else -> null
     }
 
@@ -319,6 +344,105 @@ class MainActivity : AppCompatActivity() {
     private fun execute(id: String, name: String, a: JSONObject) {
         try {
             when (name) {
+                "project_folder" -> {
+                    pendingFolderId = id
+                    picking = true
+                    projectFolderResult.launch(null)
+                }
+                "project_list" -> {
+                    val root = projectRoot() ?: throw IllegalStateException("сначала выбери папку проекта")
+                    val path = projectPath(a.optString("path", ""))
+                    val dir = projectDir(root, path, create = false)
+                        ?: throw IllegalArgumentException("папка не найдена: ${a.optString("path")}")
+                    val rows = mutableListOf<String>()
+                    fun walk(d: DocumentFile, prefix: String, depth: Int) {
+                        if (depth > 8 || rows.size >= 400) return
+                        d.listFiles().sortedBy { !it.isDirectory }.forEach { f ->
+                            val p = if (prefix.isEmpty()) f.name.orEmpty() else "$prefix/${f.name.orEmpty()}"
+                            rows += (if (f.isDirectory) "📁 " else "📄 ") + p
+                            if (f.isDirectory) walk(f, p, depth + 1)
+                            if (rows.size >= 400) return
+                        }
+                    }
+                    walk(dir, "", 0)
+                    reply(id, true, if (rows.isEmpty()) "папка пуста" else rows.joinToString("\n") + if (rows.size >= 400) "\n…список ограничен 400 элементами" else "")
+                }
+                "project_read" -> {
+                    val file = projectFile(a.optString("path"))
+                    require(file.isFile) { "это не файл" }
+                    require(file.length() <= 2_000_000) { "файл больше лимита 2 МБ" }
+                    val text = contentResolver.openInputStream(file.uri)?.bufferedReader()?.use { it.readText() }
+                        ?: throw IllegalStateException("не удалось прочитать файл")
+                    reply(id, true, if (text.length > 24000) text.take(24000) + "\n…обрезано до 24000 символов" else text)
+                }
+                "project_write" -> {
+                    val path = projectPath(a.optString("path"))
+                    require(path.isNotEmpty()) { "укажи имя файла" }
+                    val content = a.optString("content")
+                    require(content.length <= 200000) { "файл больше лимита 200000 символов" }
+                    val root = projectRoot() ?: throw IllegalStateException("сначала выбери папку проекта")
+                    val fileName = path.last()
+                    val parent = projectDir(root, path.dropLast(1), create = true)
+                        ?: throw IllegalArgumentException("не удалось создать папку")
+                    val old = parent.findFile(fileName)
+                    require(old == null || old.isFile) { "по этому пути уже есть папка" }
+                    val mime = when (fileName.substringAfterLast('.', "").lowercase()) {
+                        "kt" -> "text/x-kotlin"; "java" -> "text/x-java-source"; "html", "htm" -> "text/html"
+                        "json" -> "application/json"; "xml" -> "application/xml"; "py" -> "text/x-python"
+                        "js", "mjs", "ts" -> "text/javascript"; "md", "txt", "gradle", "kts", "css" -> "text/plain"
+                        else -> "application/octet-stream"
+                    }
+                    val target = old ?: parent.createFile(mime, fileName) ?: throw IllegalStateException("не удалось создать файл")
+                    contentResolver.openOutputStream(target.uri, if (old == null) "w" else "wt")?.use {
+                        it.write(content.toByteArray(Charsets.UTF_8))
+                    } ?: throw IllegalStateException("не удалось записать файл")
+                    reply(id, true, "сохранено: ${path.joinToString("/")} (${content.length} символов)")
+                }
+                "project_patch" -> {
+                    val file = projectFile(a.optString("path"))
+                    require(file.isFile && file.length() <= 2_000_000) { "файл недоступен или больше 2 МБ" }
+                    val find = a.optString("find")
+                    require(find.isNotEmpty()) { "фрагмент для поиска пуст" }
+                    val old = contentResolver.openInputStream(file.uri)?.bufferedReader()?.use { it.readText() }
+                        ?: throw IllegalStateException("не удалось прочитать файл")
+                    val first = old.indexOf(find)
+                    require(first >= 0) { "фрагмент не найден; файл не изменён" }
+                    require(old.indexOf(find, first + find.length) < 0) { "найдено несколько совпадений; уточни фрагмент, файл не изменён" }
+                    val updated = old.substring(0, first) + a.optString("replace") + old.substring(first + find.length)
+                    contentResolver.openOutputStream(file.uri, "wt")?.use { it.write(updated.toByteArray(Charsets.UTF_8)) }
+                        ?: throw IllegalStateException("не удалось записать файл")
+                    reply(id, true, "заменён один фрагмент в ${a.optString("path")}")
+                }
+                "project_search" -> {
+                    val root = projectRoot() ?: throw IllegalStateException("сначала выбери папку проекта")
+                    val query = a.optString("query").trim()
+                    require(query.isNotEmpty()) { "укажи текст для поиска" }
+                    val start = projectDir(root, projectPath(a.optString("path", "")), create = false)
+                        ?: throw IllegalArgumentException("папка не найдена")
+                    val hits = mutableListOf<String>()
+                    var scanned = 0
+                    fun walk(d: DocumentFile, prefix: String, depth: Int) {
+                        if (depth > 8 || hits.size >= 80 || scanned >= 600) return
+                        d.listFiles().forEach { f ->
+                            val p = if (prefix.isEmpty()) f.name.orEmpty() else "$prefix/${f.name.orEmpty()}"
+                            if (f.isDirectory) walk(f, p, depth + 1)
+                            else if (f.isFile && f.length() in 1..2_000_000) {
+                                scanned++
+                                runCatching {
+                                    contentResolver.openInputStream(f.uri)?.bufferedReader()?.useLines { lines ->
+                                        lines.forEachIndexed { i, line ->
+                                            if (line.contains(query, ignoreCase = true) && hits.size < 80)
+                                                hits += "$p:${i + 1}: ${line.take(240)}"
+                                        }
+                                    }
+                                }
+                            }
+                            if (hits.size >= 80 || scanned >= 600) return
+                        }
+                    }
+                    walk(start, "", 0)
+                    reply(id, true, if (hits.isEmpty()) "совпадений нет (проверено файлов: $scanned)" else hits.joinToString("\n") + if (hits.size >= 80 || scanned >= 600) "\n…поиск ограничен" else "")
+                }
                 "open_app" -> {
                     val q = a.optString("name").trim().lowercase()
                     if (q.isBlank()) {
@@ -417,6 +541,39 @@ class MainActivity : AppCompatActivity() {
         } catch (e: Exception) {
             reply(id, false, e.message ?: e.javaClass.simpleName)
         }
+    }
+
+    private fun projectRoot(): DocumentFile? {
+        val uri = prefs.getString("project_tree_uri", null)?.let(Uri::parse) ?: return null
+        return DocumentFile.fromTreeUri(this, uri)?.takeIf { it.canRead() }
+    }
+
+    private fun projectPath(raw: String): List<String> {
+        val parts = raw.replace('\\', '/').split('/').filter { it.isNotBlank() }
+        require(parts.size <= 32 && parts.none { it == "." || it == ".." || it.contains('\u0000') }) {
+            "недопустимый путь"
+        }
+        return parts
+    }
+
+    private fun projectDir(root: DocumentFile, parts: List<String>, create: Boolean): DocumentFile? {
+        var dir = root
+        for (part in parts) {
+            val child = dir.findFile(part)
+            dir = if (child != null && child.isDirectory) child
+            else if (child == null && create) dir.createDirectory(part) ?: return null
+            else return null
+        }
+        return dir
+    }
+
+    private fun projectFile(raw: String): DocumentFile {
+        val path = projectPath(raw)
+        require(path.isNotEmpty()) { "укажи путь к файлу" }
+        val root = projectRoot() ?: throw IllegalStateException("сначала выбери папку проекта")
+        val parent = projectDir(root, path.dropLast(1), create = false)
+            ?: throw IllegalArgumentException("папка не найдена")
+        return parent.findFile(path.last()) ?: throw IllegalArgumentException("файл не найден")
     }
 
     inner class Bridge {
