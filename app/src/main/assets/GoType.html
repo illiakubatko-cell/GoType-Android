@@ -162,6 +162,13 @@ html,body,button,textarea,input,select{font-family:ui-rounded,"SF Pro Rounded","
 .pri{color:#04201c}
 .ny .u{background:linear-gradient(135deg,#5eead433,#7aa7ff3d);border-color:#5eead455}
 .ny .a .bd,.ny .sg button,.ny .wm{background:var(--gl);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border:1px solid var(--gb);box-shadow:inset 0 1px 0 #ffffff40,0 6px 22px var(--gs)}
+/* Floating overlay: avoid continuous animation, canvas layers and expensive blur. */
+html.floating,html.floating body{background:var(--bg)!important;background-image:none!important;background-attachment:initial!important}
+html.floating *,html.floating *::before,html.floating *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+html.floating #gl,html.floating #sn,html.floating #sn2{display:none!important}
+html.floating .cm,html.floating .sheet,html.floating #dr,html.floating .u,html.floating .cb,html.floating .nw,html.floating .ec,html.floating .seg,html.floating .sm,html.floating .qr button,html.floating .a .bd,html.floating .sg button,html.floating .wm{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
+html.floating .cm,html.floating .sheet,html.floating #dr,html.floating .cb,html.floating .nw,html.floating .ec,html.floating .seg,html.floating .sm,html.floating .a .bd,html.floating .sg button,html.floating .wm{background:var(--sf)!important}
+html.floating #bk{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 .ny .a>.sp,.ny #mc{background:var(--gl);border-color:var(--gb)}
 #md{display:flex;gap:4px;padding:4px;margin-bottom:10px;border:1px solid var(--ln);border-radius:14px;flex:none}
 #md button{flex:1;padding:8px;border:0;border-radius:10px;background:none;color:var(--t);font:inherit;cursor:pointer}
