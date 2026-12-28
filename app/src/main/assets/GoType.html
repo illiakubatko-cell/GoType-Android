@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#0a1020">
+<title>GoType</title>
+<style>
+:root{color-scheme:dark;--bg:#0a1020;--sf:#121a2e;--sf2:#1b2742;--t:#eaf0ff;--t2:#8c9bbd;--ln:#ffffff1a;--ac:#5eead4;--me:#17325a;--gr:linear-gradient(90deg,#5eead4,#7aa7ff,#ffd98a)}
+:root[data-th=light]{color-scheme:light;--bg:#f6f9ff;--sf:#e7eefb;--sf2:#d8e3f7;--t:#13203a;--t2:#5a6a8c;--ln:#13203a1a;--ac:#0f8f86;--me:#d6e6ff}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--t);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{display:flex;flex-direction:column;max-width:820px;margin:0 auto;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);overflow:hidden}
+button{font-family:inherit;color:inherit;cursor:pointer}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header{display:flex;align-items:center;gap:4px;padding:8px 8px 4px}
+.ib{width:44px;height:44px;border:0;border-radius:50%;background:none;display:grid;place-items:center}
+.ib:hover,.ib:active{background:var(--sf)}
+.lg{flex:1;font-weight:600;font-size:21px;letter-spacing:-.3px;padding-left:4px}
+.lg b{background:var(--gr);-webkit-background-clip:text;background-clip:text;color:transparent}
+#ch{flex:1;min-height:0;overflow:auto;padding:8px 16px 16px;display:flex;flex-direction:column;gap:22px;scroll-behavior:smooth}
+.u{align-self:flex-end;max-width:85%;background:var(--me);padding:10px 16px;border-radius:22px 22px 6px 22px;white-space:pre-wrap;overflow-wrap:anywhere}
+.a{display:flex;gap:12px;align-items:flex-start}
+.a>.sp{width:28px;height:28px;margin-top:2px;flex:none}
+.a .w{flex:1;min-width:0}
+.sp svg{width:100%;height:100%;fill:url(#g)}
+.bd{overflow-wrap:anywhere}
+.bd p{margin:0 0 10px}.bd h4{font-size:17px;margin:14px 0 6px}
+.bd ul,.bd ol{margin:0 0 10px;padding-left:22px}.bd li{margin:3px 0}
+.bd code{background:var(--sf);padding:1px 6px;border-radius:6px;font:.88em ui-monospace,Menlo,monospace}
+.cb{background:var(--sf);border-radius:16px;margin:8px 0 12px;overflow:hidden}
+.cb .ch2{display:flex;justify-content:space-between;align-items:center;padding:6px 8px 6px 14px;background:var(--sf2);font-size:12.5px;color:var(--t2)}
+.cb .ch2 button{border:0;background:none;font-size:12.5px;color:var(--ac);padding:4px 8px}
+.cb pre{padding:12px 14px;overflow-x:auto;font:13px/1.5 ui-monospace,Menlo,monospace}
+.cb pre,.cb code{white-space:pre}
+.ac{display:flex;gap:2px;margin-top:4px;align-items:center;color:var(--t2)}
+.ac button{border:0;background:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center}
+.ac button:hover{background:var(--sf)}.ac svg.i{width:18px;height:18px}
+.ac small{font-size:12px;margin-left:6px}
+.sk{display:flex;flex-direction:column;gap:9px;padding-top:6px}
+.sk i{height:13px;border-radius:7px;background:linear-gradient(90deg,var(--sf) 20%,var(--sf2) 40%,var(--sf) 60%);background-size:300% 100%;animation:sh 1.4s linear infinite}
+.sk i:nth-child(2){width:80%}.sk i:nth-child(3){width:55%}
+@keyframes sh{to{background-position:-300% 0}}
+.nt{align-self:center;font-size:13px;color:#f5b94a;background:#f5b94a1c;padding:6px 14px;border-radius:99px;text-align:center;max-width:95%}
+.wl{margin:auto 0;padding:10px 4px 0}
+.wl h1{font-size:clamp(34px,9vw,52px);font-weight:600;letter-spacing:-1px;line-height:1.1;background:var(--gr);-webkit-background-clip:text;background-clip:text;color:transparent;width:fit-content}
+.wl h2{font-size:clamp(28px,7.5vw,44px);font-weight:500;letter-spacing:-.8px;line-height:1.15;color:var(--t2);opacity:.75;margin-bottom:28px}
+.sg{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}.sg::-webkit-scrollbar{display:none}
+.sg button{flex:0 0 150px;height:150px;text-align:left;border:0;border-radius:18px;background:var(--sf);padding:14px;font-size:14.5px;line-height:1.35;display:flex;flex-direction:column;justify-content:space-between}
+.sg button:hover,.sg button:active{background:var(--sf2)}.sg span{align-self:flex-end;font-size:22px}
+footer{padding:6px 12px 12px}
+.cm{background:var(--sf);border-radius:28px;padding:8px 8px 8px 18px;display:flex;flex-direction:column;gap:2px}
+.cm:focus-within{background:var(--sf2)}
+#in{width:100%;min-height:36px;max-height:160px;resize:none;border:0;outline:0;background:none;color:var(--t);font:inherit;padding:6px 0}
+#in::placeholder{color:var(--t2)}
+.cr{display:flex;align-items:center;gap:4px}
+#mc{border:0;background:none;color:var(--t2);font-size:13.5px;padding:8px 10px 8px 0;display:flex;align-items:center;gap:4px;max-width:55%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#mc::after{content:"▾";font-size:11px}
+#mc:hover{color:var(--t)}
+.cr .ib{width:42px;height:42px}
+#mi.on{background:#d9657033;color:#ff8a95}
+#sd{background:var(--t);color:var(--bg)}#sd:hover{background:var(--t)}#sd.dim{background:none;color:var(--t2);opacity:.45}
+.fn{text-align:center;font-size:11.5px;color:var(--t2);margin-top:8px;opacity:.8}
+#bk{position:fixed;inset:0;z-index:4;background:#0008;opacity:0;pointer-events:none;transition:opacity .2s}#bk.on{opacity:1;pointer-events:auto}
+#dr{position:fixed;z-index:6;top:0;bottom:0;left:0;width:min(320px,86vw);background:var(--sf);display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));border-radius:0 24px 24px 0;transform:translateX(-105%);transition:transform .25s}
+#dr.open{transform:none}
+.nw{display:flex;align-items:center;gap:10px;border:0;border-radius:99px;background:var(--sf2);padding:12px 18px;font-size:15px;margin:6px 0 14px;width:fit-content}
+.dh{font-size:13px;color:var(--t2);padding:0 12px 6px}
+#cl{flex:1;min-height:0;overflow:auto}
+.ch{display:flex;align-items:center;border-radius:99px;padding:0 4px 0 14px;min-height:42px}
+.ch.on{background:var(--sf2)}.ch:hover{background:var(--sf2)}
+.ch span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14.5px;padding:10px 0;cursor:pointer}
+.ch button{border:0;background:none;color:var(--t2);width:34px;height:34px;display:grid;place-items:center}
+.ml{border-top:1px solid var(--ln);padding-top:8px;display:flex;flex-direction:column}
+.ml button{display:flex;align-items:center;gap:14px;border:0;background:none;padding:11px 12px;border-radius:99px;font-size:15px;text-align:left}
+.ml button:hover{background:var(--sf2)}
+.sheet{position:fixed;z-index:6;left:0;right:0;bottom:0;max-width:820px;margin:0 auto;height:84%;display:flex;flex-direction:column;padding:18px 16px;background:var(--sf);border-radius:28px 28px 0 0;transform:translateY(105%);transition:transform .25s}
+.sheet.open{transform:none}
+.sheet h3{display:flex;justify-content:space-between;align-items:center;font-size:19px;font-weight:600;margin-bottom:8px}
+.sc{flex:1;min-height:0;overflow:auto}
+.ec{background:var(--bg);border-radius:18px;padding:12px;margin-bottom:10px;display:flex;flex-direction:column;gap:8px}
+.et{display:flex;align-items:center;gap:8px}.et b{flex:1;font-weight:600}
+.ec input[type=text],.ec input[type=password],#mt,.sheet select{width:100%;border:0;outline:0;border-radius:12px;background:var(--sf);color:var(--t);padding:10px 12px;font:inherit;font-size:15px}
+#mt{flex:1;resize:none;background:var(--bg);border-radius:18px;padding:14px}
+.chip{font-size:12px;padding:3px 10px;border-radius:99px;background:var(--sf2);color:var(--t2)}
+.chip[data-k=g]{color:#4ade80}.chip[data-k=w]{color:#f5b94a}
+.sm{border:0;border-radius:99px;background:var(--sf2);padding:6px 11px;font-size:14px}
+.row{display:flex;gap:8px;margin-top:8px}.row>*{flex:1}
+.pri{border:0;border-radius:99px;background:var(--ac);color:var(--bg);font-weight:600;padding:11px;font-size:15px}
+small{color:var(--t2);font-size:13px;line-height:1.4;display:block;margin-bottom:10px}
+small a{color:var(--ac)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+html,body{font-size:var(--fs,16px)}
+.u,.a,.nt{animation:pop .28s ease both}@keyframes pop{from{opacity:0;transform:translateY(8px)}}
+body.cmp #ch{gap:12px}body.cmp .bd p{margin-bottom:6px}
+.qr{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.qr button{border:1px solid var(--ln);background:none;border-radius:99px;padding:7px 14px;font-size:14px;color:var(--ac)}
+.qr button:hover,.qr button:active{background:var(--sf)}
+.st{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px 12px;padding:12px 2px;border-bottom:1px solid var(--ln)}.st>div:first-child{flex:1 1 150px;min-width:0}
+.st small{margin:2px 0 0}
+.seg{display:flex;background:var(--bg);border-radius:99px;padding:3px;flex:none}
+.seg button{border:0;background:none;padding:6px 11px;border-radius:99px;font-size:13.5px;color:var(--t2)}
+.seg button.on{background:var(--ac);color:var(--bg);font-weight:600}
+.sw{width:26px;height:26px;border-radius:50%;border:2px solid transparent;outline:0}.sw.on{border-color:var(--t)}
+input.tg{appearance:none;-webkit-appearance:none;width:46px;height:27px;border-radius:99px;background:var(--sf2);position:relative;cursor:pointer;flex:none;border:0}
+input.tg::after{content:"";position:absolute;top:3.5px;left:3.5px;width:20px;height:20px;border-radius:50%;background:var(--t2);transition:.2s}
+input.tg:checked{background:var(--ac)}input.tg:checked::after{left:22.5px;background:var(--bg)}
+.sheet input[type=text],.sheet textarea.ta{border:0;outline:0;border-radius:12px;background:var(--bg);color:var(--t);padding:10px 12px;font:inherit;font-size:15px}
+.sheet textarea.ta{width:100%;resize:none;margin:8px 0}
+.bd h4{color:var(--ac)}.u{box-shadow:0 1px 0 var(--ln)}
+/*NY*/
+#gl,#sn{display:none}
+.ny{--gl:#ffffff12;--gb:#ffffff38;--gs:#0006}
+.ny[data-th=light]{--gl:#ffffff73;--gb:#ffffffcc;--gs:#2a4a8040}
+html.ny{background:radial-gradient(60% 38% at 12% 0%,#1d4ed877,#0000),radial-gradient(50% 36% at 95% 30%,#0ea5a455,#0000),radial-gradient(70% 45% at 25% 100%,#f59e0b22,#0000),var(--bg);background-attachment:fixed}
+html.ny[data-th=light]{background:radial-gradient(60% 38% at 12% 0%,#a5c8ff99,#0000),radial-gradient(50% 36% at 95% 30%,#9ff0e377,#0000),radial-gradient(70% 45% at 25% 100%,#ffe3a888,#0000),#f6f9ff;background-attachment:fixed}
+.ny body{background:none}
+.ny header{padding-top:34px}
+.ny #sn{display:block;position:fixed;left:0;top:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.ny #gl{display:flex;position:fixed;left:0;right:0;top:env(safe-area-inset-top);height:38px;z-index:3;pointer-events:none;justify-content:space-between;padding:0 8px;overflow:hidden;--w:calc((100vw - 16px)/15)}
+.ny #gl i{position:relative;flex:none;width:9px;height:15px;margin-top:11px;border-radius:50% 50% 55% 55%;background:var(--c);box-shadow:0 0 9px 2px var(--c);animation:tw 1.8s ease-in-out infinite}
+.ny #gl i::before{content:"";position:absolute;left:50%;top:-5px;width:5px;height:6px;margin-left:-2.5px;background:#4b5058;border-radius:2px 2px 0 0}
+.ny #gl i::after{content:"";position:absolute;top:-14px;left:4px;width:var(--w);height:10px;border-bottom:2px solid #3a3f47;border-radius:0 0 50% 50%}
+.ny #gl i:nth-child(4n+1){--c:#ff4d5e}.ny #gl i:nth-child(4n+2){--c:#ffd24d}.ny #gl i:nth-child(4n+3){--c:#4dff9a}.ny #gl i:nth-child(4n){--c:#4da9ff}
+.ny #gl i:nth-child(2n){animation-delay:.6s}.ny #gl i:nth-child(3n){animation-delay:1.1s}
+@keyframes tw{50%{opacity:.35;box-shadow:0 0 3px 0 var(--c)}}
+.ny .cm,.ny .sheet,.ny #dr,.ny .u,.ny .cb,.ny .nw,.ny .ec,.ny .seg,.ny .sm,.ny .qr button{background:var(--gl);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border:1px solid var(--gb);box-shadow:inset 0 1px 0 #ffffff55,inset 0 -1px 0 #ffffff12,0 8px 28px var(--gs)}
+.ny .ib:hover,.ny .ib:active{background:var(--gl)}
+.ny #sd{background:var(--t)}.ny #sd.dim{background:none}
+.ny .cm:focus-within{background:var(--gl);border-color:var(--ac)}
+.ny .cb .ch2,.ny .sheet .ec input[type=text],.ny .sheet .ec input[type=password],.ny #mt,.ny .sheet select,.ny .sheet textarea.ta{background:#ffffff14}
+.ny .ch.on,.ny .ch:hover{background:var(--gl)}
+.ny #bk{-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.ny .cm,.ny .u{position:relative}
+.sc2{display:none;position:absolute;left:10px;right:10px;top:-13px;height:16px;z-index:1;touch-action:none;transform-origin:50% 100%}
+.ny .sc2{display:block}
+.sc2 svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 1px 1.5px #1e50a066)}
+.sc2::after{content:"";position:absolute;left:-6px;right:-6px;top:-14px;bottom:-4px}
+.sc2.off{transform:translateY(9px) scaleY(.05);opacity:0;pointer-events:none;transition:transform .35s ease-in,opacity .3s}
+.sc2.grow{animation:cg 2.6s ease-out both}
+@keyframes cg{from{transform:scaleY(0);opacity:.15}to{transform:none;opacity:1}}
+#sn2{display:none}.ny #sn2{display:block;position:fixed;left:0;top:0;width:100%;height:100%;z-index:30;pointer-events:none}
+.ny #ch{padding-top:16px}.ny .lg{cursor:pointer}
+/*DSN*/
+html,body,button,textarea,input,select{font-family:ui-rounded,"SF Pro Rounded","Nunito","Segoe UI",system-ui,-apple-system,sans-serif}
+.lg{text-align:center;padding:0 0 0 44px;font-weight:800;letter-spacing:-.4px}
+.lg::before{content:"\2744\FE0E";margin-right:7px;color:var(--ac);font-weight:400}
+.a>.sp{width:32px;height:32px;margin-top:0;border-radius:11px;background:var(--sf);border:1px solid var(--ln);display:grid;place-items:center}
+.sp svg{width:19px;height:19px;fill:none;stroke:var(--ac);stroke-width:1.5;stroke-linecap:round}
+.a .bd{background:var(--sf);border:1px solid var(--ln);border-radius:6px 20px 20px 20px;padding:11px 16px}
+.u{background:linear-gradient(135deg,#5eead42b,#7aa7ff33);border:1px solid #5eead43a;border-radius:20px 6px 20px 20px;box-shadow:none}
+.wl{margin:auto 0;padding:0;display:flex;flex-direction:column;align-items:center;text-align:center}
+.wm{width:64px;height:64px;border-radius:22px;display:grid;place-items:center;background:var(--sf);border:1px solid var(--ln);margin-bottom:18px}
+.wm svg{width:38px;height:38px;fill:none;stroke:var(--ac);stroke-width:1.4;stroke-linecap:round}
+.wl h1{font-size:clamp(26px,7vw,36px);font-weight:800;letter-spacing:-.5px;line-height:1.15;margin:0 auto}
+.wl h2{font-size:clamp(17px,4.5vw,21px);font-weight:500;letter-spacing:0;margin:6px 0 24px;opacity:.9}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:10px;overflow:visible;width:100%;padding:0}
+.sg button{flex:none;height:auto;min-height:92px;border:1px solid var(--ln);border-radius:20px;font-size:14px;text-align:left;gap:8px}
+.sg span{align-self:flex-start;font-size:20px}
+.cm{border-radius:22px;padding:10px 10px 8px 16px;border:1px solid var(--ln)}
+#mc{border:1px solid var(--ln);background:var(--sf2);border-radius:99px;padding:6px 12px;font-size:13px;max-width:60%}
+#sd,.ny #sd{border-radius:14px;width:44px;height:40px;background:var(--ac);color:#04201c}
+#sd.dim,.ny #sd.dim{background:var(--sf2);color:var(--t2);opacity:.8}
+.pri{color:#04201c}
+.ny .u{background:linear-gradient(135deg,#5eead433,#7aa7ff3d);border-color:#5eead455}
+.ny .a .bd,.ny .sg button,.ny .wm{background:var(--gl);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border:1px solid var(--gb);box-shadow:inset 0 1px 0 #ffffff40,0 6px 22px var(--gs)}
+.ny .a>.sp,.ny #mc{background:var(--gl);border-color:var(--gb)}
+#md{display:flex;gap:4px;padding:4px;margin-bottom:10px;border:1px solid var(--ln);border-radius:14px;flex:none}
+#md button{flex:1;padding:8px;border:0;border-radius:10px;background:none;color:var(--t);font:inherit;cursor:pointer}
+#md button.on{background:var(--ac);color:#111;font-weight:600}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="snw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#d6e6fb"/></linearGradient><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4285f4"/><stop offset=".55" stop-color="#9b72cb"/><stop offset="1" stop-color="#d96570"/></linearGradient></defs></svg>
+<header><button class="ib" id="bm0" aria-label="Меню" data-i="menu"></button><div class="lg">Go<b>Type</b></div><button class="ib" id="bg" aria-label="Настройки" data-i="sl"></button><button class="ib" id="bn" aria-label="Новый чат" data-i="edit"></button></header>
+<main id="ch"></main>
+<footer><div class="cm"><textarea id="in" rows="1" placeholder="Напиши сообщение…"></textarea>
+<div class="cr"><button id="mc" title="Модели"></button><span style="flex:1"></span><button class="ib" id="mi" aria-label="Голосовой ввод" data-i="mic"></button><button class="ib dim" id="sd" aria-label="Отправить" data-i="up"></button></div></div>
+<div class="fn">GoType может ошибаться. Проверяй важное.</div></footer>
+<div id="bk"></div>
+<aside id="dr"><div id="md"><button data-m="chat">Чат</button><button data-m="max">MaxCode</button></div><button class="nw" id="nw"><svg class="i" data-i="plus"></svg>Новый чат</button><div class="dh">Недавние</div><div id="cl"></div>
+<div class="ml"><button id="bm"><svg class="i" data-i="brain"></svg>Память</button><button id="bs"><svg class="i" data-i="sl"></svg>Настройки</button><button id="be"><svg class="i" data-i="gear"></svg>Модели и ключи</button><button id="th"><svg class="i" data-i="sun"></svg>Тема: светлая / тёмная</button></div></aside>
+<div class="sheet" id="sm"><h3>Память<button class="ib" data-x data-i="x"></button></h3><small>Эти заметки видит любая модель в любом чате. Напиши в чате «запомни …» — добавлю сам.</small><textarea id="mt"></textarea></div>
+<div class="sheet" id="se"><h3>Модели по порядку<button class="ib" data-x data-i="x"></button></h3>
+<small>Сверху — самая сильная. Когда у модели кончились токены или лимиты, GoType сам берёт следующую и передаёт ей историю и память. GoType Нейро работает на устройстве без ключа и подхватывает диалог, когда онлайн-модели недоступны. Ключи хранятся только на этом устройстве.</small>
+<div class="sc" id="el"></div>
+<div class="row"><select id="pr"></select><button class="pri" id="ad" style="flex:0 0 100px">Добавить</button></div>
+<div class="row"><button class="sm" id="rc">Сбросить статусы лимитов</button></div></div>
+<div class="sheet" id="ss"><h3>Настройки<button class="ib" data-x data-i="x"></button></h3><div class="sc" id="ssc"></div></div>
+<script>
+//<core>
+
+//<agent>
+const pend={};
+window.__toolDone=(id,ok,txt)=>{const p=pend[id];if(p){delete pend[id];p(ok?String(txt):'Ошибка: '+txt)}};
+const phone=(name,a)=>new Promise(r=>{const id=Math.random().toString(36).slice(2);pend[id]=r;
+ try{Android.request(id,name,JSON.stringify(a||{}))}catch(e){delete pend[id];r('Ошибка: '+e.message);return}
+ setTimeout(()=>{if(pend[id]){delete pend[id];r('Ошибка: нет ответа')}},120000)});
+const okAsk=t=>new Promise(r=>{const o=h('div');o.style.cssText='position:fixed;inset:0;z-index:60;background:#0009;display:grid;place-items:center;padding:20px';
+ const b=h('div');b.style.cssText='background:var(--sf);color:var(--t);border:1px solid var(--ln);border-radius:20px;padding:18px;max-width:360px;width:100%;box-shadow:0 20px 60px #0008';
+ const ti=h('b');ti.textContent='Агент GoType хочет:';const tx=h('div');tx.style.cssText='margin:10px 0 16px;max-height:50vh;overflow:auto;white-space:pre-wrap;word-break:break-word';tx.textContent=t;
+ const row=h('div');row.style.cssText='display:flex;gap:10px';const done=v=>{o.remove();r(v)};
+ const n=btn('Отмена',()=>done(false)),y=btn('Разрешить',()=>done(true));y.classList.add('pri');n.style.flex=y.style.flex='1';
+ row.append(n,y);b.append(ti,tx,row);o.append(b);document.body.append(o)});
+const DSC={pydroid:a=>'Открыть в Pydroid 3 файл '+(a.name||'script')+':\n'+a.code,open_app:a=>'Открыть приложение «'+a.name+'»',set_alarm:a=>'Поставить будильник на '+String(a.hour).padStart(2,'0')+':'+String(a.minute).padStart(2,'0')+(a.label?' — '+a.label:''),set_timer:a=>'Запустить таймер на '+a.seconds+' сек.'+(a.label?' ('+a.label+')':''),flashlight:a=>a.on===false?'Выключить фонарик':'Включить фонарик',open_url:a=>'Открыть ссылку:\n'+a.url,dial:a=>'Открыть набор номера '+a.number+' (звонок начнёшь сам)',sms:a=>'Открыть SMS для '+a.number+' с текстом:\n«'+a.text+'»\n(отправишь сам)',map:a=>'Найти на карте: '+a.query,copy:a=>'Скопировать в буфер обмена:\n«'+String(a.text||'').slice(0,200)+'»'};
+const phc=(n,a)=>n==='battery'||window.Android?phone(n,a):okAsk(DSC[n](a)).then(ok=>ok?phone(n,a):'Ошибка: пользователь отказался');
+const TL={
+ datetime:{d:'datetime {} — текущие дата и время',f:()=>new Date().toLocaleString('ru-RU',{dateStyle:'full',timeStyle:'short'})},
+ calc:{d:'calc {"expr":"15*2400/100"} — посчитать выражение (+ - * / ( ) ^ %)',f:a=>{const x=String(a.expr||'');if(!/^[0-9+\-*/().%\s^,]+$/.test(x))throw new Error('недопустимое выражение');return String(Function('"use strict";return ('+x.replace(/\^/g,'**').replace(/,/g,'.')+')')())}},
+ open_app:{ph:1,d:'open_app {"name":"Godot"} — открыть установленное приложение',f:a=>phc('open_app',a)},
+ set_alarm:{ph:1,d:'set_alarm {"hour":7,"minute":30,"label":"Подъём"} — поставить будильник',f:a=>phc('set_alarm',a)},
+ pydroid:{ph:1,d:'pydroid {"name":"test","code":"print(1)"} — создать Python-файл и открыть в Pydroid 3 (запускает пользователь)',f:a=>phc('pydroid',a)},
+ set_timer:{ph:1,d:'set_timer {"seconds":300,"label":"Чай"} — запустить таймер',f:a=>phc('set_timer',a)},
+ flashlight:{ph:1,d:'flashlight {"on":true} — фонарик',f:a=>phc('flashlight',a)},
+ dial:{ph:1,d:'dial {"number":"+79001234567"} — открыть набор номера (звонок пользователь начнёт сам)',f:a=>phc('dial',a)},
+ sms:{ph:1,d:'sms {"number":"+79001234567","text":"Привет"} — открыть SMS с готовым текстом (отправит пользователь)',f:a=>phc('sms',a)},
+ map:{ph:1,d:'map {"query":"кофейня рядом"} — найти на карте',f:a=>phc('map',a)},
+ battery:{ph:1,d:'battery {} — уровень заряда',f:a=>phc('battery',a)},
+ open_url:{d:'open_url {"url":"https://..."} — открыть ссылку',f:async a=>{if(!/^https?:\/\//.test(a.url||''))return'Ошибка: неверная ссылка';if(window.Android)return phone('open_url',a);if(!await okAsk(DSC.open_url(a)))return'Ошибка: пользователь отказался';window.open(a.url,'_blank');return'открыто'}},
+ copy:{d:'copy {"text":"..."} — скопировать текст (например, код) в буфер обмена',f:async a=>{if(window.Android)return phone('copy',a);if(!await okAsk(DSC.copy(a)))return'Ошибка: пользователь отказался';await navigator.clipboard.writeText(String(a.text||''));return'скопировано'}}
+};
+const fls=()=>S.files||(S.files={}),has=n=>Object.prototype.hasOwnProperty.call(fls(),n);
+const runJs=code=>new Promise(done=>{const out=[];
+ const src='const L=(...a)=>postMessage({l:a.map(x=>{try{return typeof x==="string"?x:JSON.stringify(x)}catch(e){return String(x)}}).join(" ")});console.log=console.info=console.warn=console.error=L;onmessage=async e=>{try{const r=await new (Object.getPrototypeOf(async()=>{}).constructor)(e.data)();if(r!==undefined)L("return:",r)}catch(x){L("Ошибка:",String(x))}postMessage({end:1})}';
+ const u=URL.createObjectURL(new Blob([src],{type:'text/javascript'})),w=new Worker(u);
+ const end=t=>{clearTimeout(tm);w.terminate();URL.revokeObjectURL(u);done((out.join('\n')+t).slice(0,4000)||'выполнено, вывода нет')};
+ const tm=setTimeout(()=>end('\nОстановлено: дольше 10 секунд'),10000);
+ w.onmessage=e=>{if(e.data.end)end('');else if(out.length<200)out.push(e.data.l)};w.onerror=e=>end('\nОшибка: '+e.message);w.postMessage(code)});
+Object.assign(TL,{
+ write_file:{mx:1,d:'write_file {"name":"main.js","content":"..."} — создать или перезаписать файл (полное содержимое)',f:a=>{const n=String(a.name||'').trim();if(!n||n==='__proto__')return'Ошибка: неверное имя';const t=String(a.content??'');if(t.length>200000)return'Ошибка: файл слишком большой';const old=has(n)?fls()[n]:null;fls()[n]=t;try{localStorage.setItem('gt',JSON.stringify(S))}catch(e){if(old===null)delete fls()[n];else fls()[n]=old;return'Ошибка: не хватает места'}return'сохранено: '+n}},
+ read_file:{mx:1,d:'read_file {"name":"main.js"} — прочитать файл',f:a=>has(a.name)?fls()[a.name]:'Ошибка: файла нет'},
+ list_files:{mx:1,d:'list_files {} — список файлов',f:()=>Object.keys(fls()).join('\n')||'файлов нет'},
+ run_js:{mx:1,d:'run_js {"code":"console.log(1+1)"} или {"name":"main.js"} — выполнить JavaScript (без DOM, до 10 секунд) и получить вывод',f:async a=>{const code=a.name?(has(a.name)?fls()[a.name]:null):String(a.code||'');if(code===null)return'Ошибка: файла нет';if(!await okAsk('Запустить код:\n\n'+code))return'Ошибка: пользователь отказался';return runJs(code)}}
+});
+const tlOn=()=>Object.keys(TL).filter(k=>!TL[k].ph||window.Android);
+const agentP=()=>'\n\nУ тебя есть инструменты. Чтобы вызвать инструмент, закончи ответ ОДНИМ блоком такого вида:\n```tool\n{"name":"set_timer","args":{"seconds":300,"label":"Чай"}}\n```\nПосле блока ничего не пиши и жди сообщения «[Результат инструмента …]», затем коротко сообщи итог пользователю. Не выдумывай результат. Не вызывай инструмент, если он не нужен. Доступные инструменты:\n'+tlOn().map(k=>'- '+TL[k].d).join('\n');
+const TOOLRE=/```(?:tool|json)?\s*(\{[\s\S]*?\})\s*```/g;
+const parseTool=t=>{TOOLRE.lastIndex=0;let m;while((m=TOOLRE.exec(t))){try{const j=JSON.parse(m[1]);if(j&&TL[j.name]&&tlOn().includes(j.name))return j}catch(_){}}return null};
+const stripTool=t=>t.replace(TOOLRE,'').trim();
+async function agentStep(c){
+ const m=c.m[c.m.length-1];if(!m||m.role!=='assistant')return;
+ const tc=parseTool(m.content);if(!tc)return;
+ if((c._ag=(c._ag||0)+1)>12){c.m.push({role:'note',content:'🛠 Агент остановлен: слишком много шагов подряд'});save();show();return}
+ m.tool=tc;let res;
+ try{res=String(await TL[tc.name].f(tc.args||{}))}catch(er){res='Ошибка: '+er.message}
+ c.m.push({role:'note',content:'🛠 '+tc.name+' '+JSON.stringify(tc.args||{}).slice(0,70)+' → '+res.slice(0,120)});
+ c.m.push({role:'user',content:'[Результат инструмента '+tc.name+']: '+res,hid:1});
+ save();show();return ask(c)}
+document.getElementById('in').addEventListener('focus',()=>{window.Android&&Android.focus&&Android.focus(true)});
+document.getElementById('in').addEventListener('blur',()=>{window.Android&&Android.focus&&Android.focus(false)});
+//</agent>
+const lget=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lset=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const uid=()=>Math.random().toString(36).slice(2,9);
+const PRE=[['Claude','anthropic','https://api.anthropic.com/v1','claude-sonnet-5-6'],['ChatGPT','openai','https://api.openai.com/v1','gpt-6.3-astra'],['Gemini','gemini','https://generativelanguage.googleapis.com/v1beta','gemini-pro-latest'],['DeepSeek','openai','https://api.deepseek.com/v1','deepseek-chat'],['Mistral','openai','https://api.mistral.ai/v1','mistral-large-latest'],['Groq (быстро, есть бесплатный)','openai','https://api.groq.com/openai/v1','openai/gpt-oss-120b'],['OpenRouter (есть бесплатные)','openai','https://openrouter.ai/api/v1','openai/gpt-oss-120b:free'],['Свой OpenAI-совместимый','openai','https://',''],['GoType Mini (офлайн, самодельный)','local','','mini'],['GoType Нейро (Qwen на устройстве)','webllm','','Qwen2.5-3B-Instruct-q4f16_1-MLC'],['Qwen 3.6 27B (OpenRouter, платный)','openai','https://openrouter.ai/api/v1','qwen/qwen3.6-27b'],['Qwen бесплатный (OpenRouter, бесплатный ключ)','openai','https://openrouter.ai/api/v1','qwen/qwen3-30b-a3b:free']];
+const mk=a=>({id:uid(),n:a[0],t:a[1],b:a[2],m:a[3],k:'',on:true,...(a[1]==='local'||a[1]==='webllm'?{nk:1}:{})});
+const S={eng:[],chats:[],cur:'',mem:'',cool:{},th:''};
+const save=()=>lset('gt',JSON.stringify(S));
+try{const o=JSON.parse(lget('gt')||'null');if(o&&typeof o==='object')Object.assign(S,o)}catch(e){}
+if(!Array.isArray(S.eng)||!S.eng.length)S.eng=PRE.slice(0,7).map(mk);
+S.eng=S.eng.filter(e=>!e.alt);
+const MG={'claude-sonnet-5-5':'claude-sonnet-5-6','claude-sonnet-4-5':'claude-sonnet-5-6','claude-sonnet-4-6':'claude-sonnet-5-6','gpt-5':'gpt-6.3-astra','gemini-2.5-pro':'gemini-pro-latest','llama-3.3-70b-versatile':'openai/gpt-oss-120b','meta-llama/llama-3.3-70b-instruct:free':'openai/gpt-oss-120b:free'};
+S.eng.forEach(e=>{if(MG[e.m])e.m=MG[e.m]});
+S.eng.forEach(e=>{if(e.t==='webllm'&&(e.m==='gemma-2-2b-it-q4f16_1-MLC'||e.m==='Qwen2.5-1.5B-Instruct-q4f16_1-MLC')){e.m=PRE[9][3];e.n=PRE[9][0]}});
+[10,11].forEach(p=>{if(!S.eng.some(e=>e.m===PRE[p][3])){const n=mk(PRE[p]),o=S.eng.find(x=>/openrouter/.test(x.b||'')&&x.k),i=S.eng.findIndex(e=>e.t==='webllm');if(o)n.k=o.k;S.eng.splice(i<0?S.eng.length:i,0,n)}});
+if(!S.eng.some(e=>e.t==='webllm')){const i=S.eng.findIndex(e=>e.t==='local');S.eng.splice(i<0?S.eng.length:i,0,mk(PRE[9]))}
+if(!S.eng.some(e=>e.t==='local'))S.eng.push(mk(PRE[8]));
+S.cfg=Object.assign({ag:0,ny:1,fs:16,ac:'',cmp:0,ent:1,spd:12,name:'',style:'',len:'',lang:'ru-RU',qr:1},S.cfg||{});
+const cfgP=()=>{const c=S.cfg;return(c.name?'\n\nПользователя зовут '+c.name+'.':'')+(c.len==='s'?'\n\nОтвечай кратко, 1–3 предложения.':c.len==='l'?'\n\nОтвечай подробно, с примерами и структурой.':'')+(c.style?'\n\nИнструкции пользователя: '+c.style:'')};
+const ready=e=>e.on&&(e.k||e.nk)&&!(S.cool[e.id]&&S.cool[e.id].until>Date.now());
+const pick=tr=>S.eng.find(e=>ready(e)&&!tr.has(e.id));
+function wait(){const t=S.eng.filter(e=>e.on&&(e.k||e.nk)&&S.cool[e.id]).map(e=>S.cool[e.id].until).filter(u=>u>Date.now());return t.length?Math.min(...t):0}
+function cls(er,e){const s=er.status||0,m=(er.message||'').toLowerCase();
+ if(/webgpu/.test(m))return[864e5,'нужен WebGPU'];
+ if(s===401||s===403)return[864e5,'ключ не подошёл'];
+ if(s===402||/quota|billing|credit|insufficient|exhaust|balance|limit exceeded/.test(m))return[18e5,'лимит исчерпан'];
+ if(s===429)return[Math.max(60,er.ra||0)*1000,'лимит запросов'];
+ if(s===404)return[864e5,'модель не найдена'];
+ return[45e3,'сбой']}
+function ctx(c){let n=0;const o=[];
+ for(let i=c.m.length-1;i>=0;i--){const m=c.m[i];if(m.role!=='user'&&m.role!=='assistant')continue;n+=m.content.length;if(n>60000&&o.length)break;o.unshift({role:m.role,content:m.content})}
+ while(o.length&&o[0].role!=='user')o.shift();return o}
+const MAXP='Ты MaxCode — режим агента в GoType: выполняешь задачи пользователя с помощью инструментов и пишешь код. Код на JavaScript сохраняй в файлы, запускай через run_js, читай вывод и исправляй ошибки. Отвечай на языке пользователя. Давай полный рабочий код без пропусков и заглушек, в блоках с указанием языка. При исправлении сначала назови причину ошибки. Если не хватает важных данных (движок, версия, текст ошибки), спроси. Не утверждай, что код проверен, если ты его не запускал.';
+const sysP=sw=>(S.mode==='max'?MAXP:'Ты GoType — умный ассистент. Отвечай на языке пользователя, по делу, используй Markdown.')+cfgP()+(S.mem?'\n\nПамять о пользователе (учитывай всегда):\n'+S.mem:'')+(S.mode==='max'?agentP():'')+(sw?'\n\nДиалог начала другая модель — продолжай с того же места, без извинений.':'');
+let WL=null,TJ=null;
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const wlCfg=lib=>IOS?{appConfig:{...lib.prebuiltAppConfig,useIndexedDBCache:true}}:{};
+/* метка «модель в работе»: если после перезапуска она осталась, значит страница упала */
+const run_=(()=>{try{const x=localStorage.getItem('gt_wlrun');localStorage.removeItem('gt_wlrun');return x}catch(_){return null}})();
+const wlRun=m=>{try{m?localStorage.setItem('gt_wlrun',m):localStorage.removeItem('gt_wlrun')}catch(_){}};
+addEventListener('pagehide',()=>wlRun(null));
+const fail=t=>Object.assign(new Error(t),{why:t});
+const wlBad=()=>{try{return JSON.parse(localStorage.getItem('gt_wlbad')||'[]')}catch(_){return[]}};
+const wlMark=m=>{try{const b=wlBad();if(!b.includes(m)){b.push(m);localStorage.setItem('gt_wlbad',JSON.stringify(b))}}catch(_){}};
+if(run_)wlMark(run_);
+const abortEr=()=>Object.assign(new Error('abort'),{name:'AbortError'});
+function loadWL(m,pr){
+ if(!WL||WL.m!==m){
+  WL={m,p:(async()=>{
+   const lib=await import('https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.79/+esm');
+   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}
+   let c=false;try{c=await lib.hasModelInCache(m,wlCfg(lib).appConfig)}catch(_){}
+   return lib.CreateMLCEngine(m,{...wlCfg(lib),initProgressCallback:p=>{const v=Math.round((p.progress||0)*100);pr(c?'⏳ Модель уже скачана, запускаю: '+v+'%':'⏳ Скачиваю модель (один раз): '+v+'%')}});
+  })()};
+  WL.p.catch(()=>{if(WL&&WL.m===m)WL=null});
+ }
+ return WL.p;
+}
+async function tjsAI(Q,SP,onTok,sig,pr){
+ if(!TJ){TJ=(async()=>{const L=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3/+esm');
+  try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist()}catch(_){}
+  L.env.useBrowserCache=true;L.env.useWasmCache=true;
+  const g=await L.pipeline('text-generation','onnx-community/Qwen2.5-0.5B-Instruct',{dtype:'q4',device:'wasm',progress_callback:p=>{if(p.status==='progress'&&p.total>1e6)pr('⏳ Нет WebGPU — скачиваю лёгкую модель для процессора (один раз): '+Math.round(p.progress)+'%')}});
+  return{L,g}})();TJ.catch(()=>{TJ=null})}
+ const{L,g}=await TJ;
+ pr('⏳ Думаю… (без видеокарты медленнее)');
+ const sc=new L.InterruptableStoppingCriteria();sig.addEventListener('abort',()=>sc.interrupt());
+ const st=new L.TextStreamer(g.tokenizer,{skip_prompt:true,skip_special_tokens:true,callback_function:t=>onTok(t)});
+ await g([{role:'system',content:SP},...Q],{max_new_tokens:512,do_sample:false,streamer:st,stopping_criteria:sc});
+ if(sig.aborted)throw abortEr();
+}
+async function webAI(e,msgs,sys,onTok,sig){
+ const pr=t=>{const x=document.querySelector('#ch .a:last-child .bd');if(x)x.textContent=t};
+ let n=0;const q=[];for(let i=msgs.length-1;i>=0;i--){n+=msgs[i].content.length;if(n>6000&&q.length)break;q.unshift(msgs[i])}
+ while(q.length&&q[0].role!=='user')q.shift();
+ const who=/gemma/i.test(e.m)?'Gemma, открытая модель Google':/qwen/i.test(e.m)?'Qwen, модель Alibaba Cloud':e.m;
+ const SP='Ты — GoType Нейро, ИИ-ассистент в приложении GoType. Ты нейросеть и работаешь на модели '+who+'. У тебя нет возраста и личной жизни, о себе ничего не выдумывай. Ты охотно помогаешь с любыми обычными запросами и не отказываешься без причины. Если просят пересказать длинную книгу, фильм или событие — дай краткий пересказ по главным событиям, даже если не помнишь все детали. Отвечай на языке пользователя.\n'+sys.slice(0,1300);
+ const demo=[{role:'user',content:'Перескажи кратко «Ромео и Джульетту»'},{role:'assistant',content:'Действие в Вероне: враждуют семьи Монтекки и Капулетти. Ромео и Джульетта влюбляются и тайно венчаются. Ромео убивает Тибальта и изгнан из города. Чтобы не выходить замуж за другого, Джульетта выпивает снотворное. Ромео думает, что она умерла, и принимает яд. Джульетта просыпается, видит его мёртвым и закалывается. Их гибель примиряет семьи.'}];
+ const Q=[...demo,...q];
+ let ad=null;try{ad=navigator.gpu&&await navigator.gpu.requestAdapter()}catch(_){}
+ let eng=null,um='';
+ if(ad){
+  const f16=ad.features&&ad.features.has('shader-f16'),bad=wlBad(),fx=m=>f16?m:m.replace('q4f16_1','q4f32_1');
+  const cand=(IOS?['Qwen2.5-0.5B-Instruct-q4f16_1-MLC']:[e.m,'Qwen2.5-1.5B-Instruct-q4f16_1-MLC','Qwen2.5-0.5B-Instruct-q4f16_1-MLC']).map(fx).filter((m,i,a)=>a.indexOf(m)===i&&!bad.includes(m));
+  for(const m of cand){
+   if(sig.aborted)throw abortEr();
+   try{wlRun(m);eng=await loadWL(m,pr);um=m;break}
+   catch(er){wlRun(null);if(/fetch|network|load failed|offline/i.test(er.message||''))throw er;wlMark(m)}
+  }
+ }
+ if(!eng&&IOS){try{localStorage.removeItem('gt_wlbad')}catch(_){}}
+ if(!eng&&IOS)throw fail(ad?'модель не помещается в память этого приложения — открой GoType в Safari':'нет WebGPU — нужна iOS 26+, открой GoType в Safari');
+ if(!eng){const t=q.slice(-4);while(t.length&&t[0].role!=='user')t.shift();return tjsAI([...demo,...t],SP,onTok,sig,pr)}
+ sig.addEventListener('abort',()=>{try{eng.interruptGenerate()}catch(_){}});
+ try{
+  wlRun(um);
+  const st=await eng.chat.completions.create({messages:/gemma/i.test(um)?Q.map((m,i)=>i?m:{...m,content:SP+'\n\n'+m.content}):[{role:'system',content:SP},...Q],stream:true,max_tokens:1024});
+  for await(const c of st){if(sig.aborted)break;const t=c.choices[0]&&c.choices[0].delta&&c.choices[0].delta.content;if(t)onTok(t)}
+ }catch(er){if(!sig.aborted&&/device|lost|memory|oom|buffer/i.test(er.message||'')){wlMark(um);WL=null}throw er}
+ finally{wlRun(null)}
+ if(sig.aborted)throw abortEr();
+}
+async function call(e,msgs,sys,onTok,sig){
+ if(e.t==='local')return localAI(msgs,onTok,sig);
+ if(e.t==='webllm')return webAI(e,msgs,sys,onTok,sig);
+ const h={'Content-Type':'application/json'};let url,b;
+ if(e.t==='anthropic'){url=e.b+'/messages';h['x-api-key']=e.k;h['anthropic-version']='2023-06-01';h['anthropic-dangerous-direct-browser-access']='true';b={model:e.m,max_tokens:4096,system:sys,messages:msgs,stream:true}}
+ else if(e.t==='gemini'){url=e.b+'/models/'+e.m+':streamGenerateContent?alt=sse';h['x-goog-api-key']=e.k;b={systemInstruction:{parts:[{text:sys}]},contents:msgs.map(m=>({role:m.role==='user'?'user':'model',parts:[{text:m.content}]}))}}
+ else{url=e.b+'/chat/completions';if(e.k)h.Authorization='Bearer '+e.k;b={model:e.m,messages:[{role:'system',content:sys},...msgs],stream:true}}
+ const r=await fetch(url,{method:'POST',headers:h,body:JSON.stringify(b),signal:sig});
+ if(!r.ok){let t='';try{t=await r.text()}catch(_){}const er=new Error(t.slice(0,300)||r.statusText);er.status=r.status;er.ra=+r.headers.get('retry-after')||0;throw er}
+ const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
+ for(;;){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
+  while((i=buf.indexOf('\n'))>=0){const ln=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!ln.startsWith('data:'))continue;const d=ln.slice(5).trim();if(!d||d==='[DONE]')continue;
+   let j;try{j=JSON.parse(d)}catch(_){continue}
+   if(j.error)throw Object.assign(new Error(JSON.stringify(j.error).slice(0,300)),{status:+j.error.code||500});
+   let t='';
+   if(e.t==='anthropic'){if(j.type==='content_block_delta'&&j.delta&&j.delta.text)t=j.delta.text}
+   else if(e.t==='gemini'){const p=j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts;if(p)t=p.map(x=>x.text||'').join('')}
+   else{const c=j.choices&&j.choices[0];if(c&&c.delta&&c.delta.content)t=c.delta.content}
+   if(t)onTok(t)}}}
+async function run(c,hk){
+ const tried=new Set();let prev=null,why='';
+ for(;;){const e=pick(tried);if(!e)return{ok:0,none:1};tried.add(e.id);
+  if(prev)hk.sw(prev,why,e);hk.badge(e);let acc='';
+  const on=t=>{acc+=t;hk.tok(acc)},sy=sysP(tried.size>1||c.m.some(x=>x.by&&x.by!==e.n));
+  try{await call(e,ctx(c),sy,on,hk.sig)
+   if(!acc.trim())throw Object.assign(new Error('empty'),{status:500});
+   c.m.push({role:'assistant',content:acc,by:e.n,qr:e.t==='local'?QR.slice():0});delete S.cool[e.id];return{ok:1,e}}
+  catch(er){if(er.name==='AbortError'){if(acc)c.m.push({role:'assistant',content:acc,by:e.n});return{ok:0,abort:1}}
+   const[ms,w]=er.why?[60000,er.why]:cls(er,e);S.cool[e.id]={until:Date.now()+ms,why:w};save();prev=e;why=w}}}
+//</core>
+//<mini>
+const CAP={франции:'Париж',россии:'Москва',германии:'Берлин',италии:'Рим',испании:'Мадрид',великобритании:'Лондон',японии:'Токио',китая:'Пекин',сша:'Вашингтон',украины:'Киев',беларуси:'Минск',казахстана:'Астана',турции:'Анкара',польши:'Варшава',египта:'Каир',индии:'Нью-Дели',канады:'Оттава',бразилии:'Бразилиа',австралии:'Канберра'};
+const JK=['Почему программисты путают Хэллоуин и Рождество? Потому что 31 окт = 25 дек.','— Алло, это поддержка? — Да. — У меня пропал интернет. — А вы пробовали выйти из дома?','Колобок повесился. Нет, не так: Колобок — это первый пример успешного рекурсивного алгоритма: ушёл от всех, кроме лисы.','Кот сидит за ноутбуком и думает: если это лежит на столе — значит, оно моё.'];
+const U=[[/(км|километр)\S*\s+в\s+мил/,v=>v*0.621371,'миль'],[/мил\S*\s+в\s+(км|километр)/,v=>v*1.609344,'км'],[/(кг|килограмм)\S*\s+в\s+фунт/,v=>v*2.204623,'фунтов'],[/фунт\S*\s+в\s+(кг|килограмм)/,v=>v*0.453592,'кг'],[/(цельси|°c|\bc\b)\S*\s+в\s+(фаренг|°f|\bf\b)/,v=>v*9/5+32,'°F'],[/(фаренг|°f|\bf\b)\S*\s+в\s+(цельси|°c|\bc\b)/,v=>(v-32)*5/9,'°C']];
+const CAP2={швеции:'Стокгольм',норвегии:'Осло',финляндии:'Хельсинки',дании:'Копенгаген',нидерландов:'Амстердам',бельгии:'Брюссель',швейцарии:'Берн',австрии:'Вена',чехии:'Прага',венгрии:'Будапешт',греции:'Афины',португалии:'Лиссабон',ирландии:'Дублин',румынии:'Бухарест',болгарии:'София',сербии:'Белград',грузии:'Тбилиси',армении:'Ереван',азербайджана:'Баку',узбекистана:'Ташкент',киргизии:'Бишкек',таджикистана:'Душанбе',молдавии:'Кишинёв',литвы:'Вильнюс',латвии:'Рига',эстонии:'Таллин',израиля:'Иерусалим',ирана:'Тегеран',саудовской:'Эр-Рияд',мексики:'Мехико',аргентины:'Буэнос-Айрес',чили:'Сантьяго',колумбии:'Богота',кубы:'Гавана',кореи:'Сеул',вьетнама:'Ханой',таиланда:'Бангкок',индонезии:'Джакарта',пакистана:'Исламабад',марокко:'Рабат',нигерии:'Абуджа',юар:'Претория',эфиопии:'Аддис-Абеба'};
+Object.assign(CAP,CAP2);
+const FACTS=['Мёд практически не портится: его находили съедобным в египетских гробницах.','У осьминога три сердца и голубая кровь.','Венера вращается в обратную сторону — Солнце там встаёт на западе.','Банан — ягода, а клубника — нет.','Сердце синего кита размером примерно с небольшой автомобиль.','Молния нагревает воздух вокруг себя до температуры в несколько раз выше, чем на поверхности Солнца.','В Антарктиде находится около 70% мировых запасов пресной воды.','Свет от Солнца идёт до Земли около 8 минут 20 секунд.','Человеческий мозг потребляет примерно 20% энергии тела при массе около 2%.','Первое в мире SMS отправили в 1992 году: «Merry Christmas».','Крокодилы не могут высовывать язык.','В Японии больше торговых автоматов, чем где-либо: примерно один на 20–25 человек.'];
+const RID=['Что можно увидеть с закрытыми глазами? — Сон.','Не лает, не кусает, а в дом не пускает. — Замок.','Зимой и летом одним цветом. — Ёлка.','Чем больше из неё берёшь, тем больше она становится. — Яма.','Что идёт, но никогда не приходит? — Время.','Сидит дед во сто шуб одет: кто его раздевает, тот слёзы проливает. — Лук.'];
+const QT=['«Путь в тысячу ли начинается с первого шага.» — Лао-цзы','«Делай, что можешь, с тем, что имеешь, там, где ты есть.» — Теодор Рузвельт','«Единственный способ делать великие дела — любить то, что делаешь.» — Стив Джобс','«Неудача — это просто возможность начать снова, но уже более мудро.» — Генри Форд','«Если тебе не нравится — измени. Если не можешь изменить — измени своё отношение.» — Майя Энджелоу'];
+const TIPS=['Попробуй технику Помодоро: 25 минут работы, 5 минут отдыха. После четырёх кругов — перерыв подольше.','Раздели большую задачу на шаги по 15 минут — начать становится намного легче.','Перед сном за час убери экраны: засыпать будет проще.','Пей воду регулярно в течение дня — часто усталость это просто обезвоживание.','Запиши три главных дела на завтра с вечера — утром не придётся решать, с чего начать.','Правило двух минут: если дело занимает меньше двух минут — сделай его сразу.'];
+const TR=[['привет','hello'],['пока','bye'],['спасибо','thank you'],['пожалуйста','please'],['да','yes'],['нет','no'],['дом','house'],['вода','water'],['хлеб','bread'],['книга','book'],['друг','friend'],['семья','family'],['любовь','love'],['время','time'],['день','day'],['ночь','night'],['солнце','sun'],['луна','moon'],['собака','dog'],['кошка','cat'],['машина','car'],['город','city'],['работа','work'],['школа','school'],['еда','food'],['красный','red'],['синий','blue'],['зелёный','green'],['большой','big'],['маленький','small'],['хороший','good'],['плохой','bad'],['красивый','beautiful'],['быстро','fast'],['мир','world'],['деньги','money'],['счастье','happiness'],['яблоко','apple'],['молоко','milk'],['окно','window'],['дверь','door'],['стол','table'],['телефон','phone'],['компьютер','computer'],['учитель','teacher'],['врач','doctor'],['жизнь','life'],['сегодня','today'],['завтра','tomorrow'],['вчера','yesterday']];
+const KB=[
+[['солнц'],'Солнце — звезда в центре нашей системы: около 99,8% её массы. Поверхность примерно 5500 °C, ядро — около 15 млн °C.'],
+[['луна','луны'],'Луна — естественный спутник Земли, до неё около 384 тыс. км. Вызывает приливы, всегда повёрнута к нам одной стороной.'],
+[['земля','земли','планета земля'],'Земле около 4,5 млрд лет, диаметр примерно 12 742 км. Это единственная известная планета с жизнью.'],
+[['марс'],'Марс — четвёртая планета, «красная» из-за оксидов железа. Там самый высокий вулкан Солнечной системы — гора Олимп (около 22 км).'],
+[['юпитер'],'Юпитер — самая большая планета: в него поместилось бы больше 1300 Земель. Известен Большим красным пятном — бурей, которой сотни лет.'],
+[['сатурн'],'Сатурн — газовый гигант с яркими кольцами изо льда и камней. Его плотность меньше плотности воды.'],
+[['млечн','галактик'],'Млечный Путь — наша галактика, в ней сотни миллиардов звёзд. Солнце находится в одном из её рукавов, в 26 тыс. световых лет от центра.'],
+[['чёрн дыр','черн дыр','чёрная дыра','черная дыра'],'Чёрная дыра — область, где гравитация так сильна, что даже свет не может вырваться за горизонт событий.'],
+[['мкс','космическая станция'],'МКС летает на высоте около 400 км со скоростью примерно 28 000 км/ч — один оборот вокруг Земли за ~90 минут.'],
+[['гагарин'],'Юрий Гагарин — первый человек в космосе: 12 апреля 1961 года на корабле «Восток-1» он облетел Землю за 108 минут.'],
+[['скорость света','скорость свет'],'Скорость света в вакууме — около 299 792 км/с (≈300 000 км/с).'],
+[['гравитац','тяготен'],'Гравитация — притяжение между телами с массой. Ускорение свободного падения на Земле ≈ 9,81 м/с². Лучшая теория — общая теория относительности Эйнштейна.'],
+[['фотосинтез'],'Фотосинтез: растения превращают свет, воду и CO₂ в глюкозу и выделяют кислород. Идёт в хлоропластах благодаря хлорофиллу.'],
+[['днк'],'ДНК — молекула, хранящая наследственную информацию. Устроена как двойная спираль из четырёх «букв»-нуклеотидов: A, T, G, C.'],
+[['атом'],'Атом состоит из ядра (протоны и нейтроны) и электронов вокруг него. Почти вся масса — в ядре.'],
+[['радуг'],'Радуга возникает, когда свет преломляется и отражается в каплях воды. Семь цветов: красный, оранжевый, жёлтый, зелёный, голубой, синий, фиолетовый.'],
+[['молни','гроз'],'Молния — гигантский электрический разряд между облаком и землёй или между облаками. Гром — звук от резкого расширения воздуха. Каждые 3 секунды между вспышкой и громом ≈ 1 км до грозы.'],
+[['вулкан'],'Вулкан — разлом в коре, через который выходят магма, пепел и газы. Магма на поверхности называется лавой.'],
+[['эволюц'],'Эволюция — изменение живых организмов от поколения к поколению через изменчивость и естественный отбор (теория Дарвина, 1859).'],
+[['вода','воды'],'Вода — H₂O. Замерзает при 0 °C, кипит при 100 °C (на уровне моря). Около 71% поверхности Земли покрыто водой.'],
+[['интернет'],'Интернет — глобальная сеть связанных компьютеров. Прародитель — ARPANET (1969). Всемирная паутина (WWW) появилась в 1989–91 годах благодаря Тиму Бернерсу-Ли.'],
+[['блокчейн'],'Блокчейн — база данных из цепочки блоков, где каждый содержит хэш предыдущего. Данные хранятся у многих участников сразу, поэтому подделать их очень трудно. На нём работает биткоин.'],
+[['нейросет','искусственный интеллект','нейронн'],'Нейросеть — математическая модель из слоёв «нейронов», которая учится на примерах. Большие языковые модели (как Claude или ChatGPT) — нейросети, обученные на огромных объёмах текста.'],
+[['python','питон'],'Python — простой язык программирования общего назначения: веб, данные, автоматизация, ИИ. Пример: `print("Привет!")`.'],
+[['javascript','джаваскрипт'],'JavaScript — язык, который выполняется в браузере и делает страницы интерактивными; через Node.js работает и на серверах. Этот файл написан на нём.'],
+[['html'],'HTML — язык разметки: описывает структуру страницы (заголовки, абзацы, кнопки). Оформляет её CSS, оживляет — JavaScript.'],
+[['css'],'CSS — язык стилей: цвета, шрифты, отступы и раскладка элементов веб-страницы.'],
+[['git'],'Git — система контроля версий: хранит историю изменений кода. Основные команды: `git init`, `git add`, `git commit`, `git push`.'],
+[['api'],'API — интерфейс, через который одна программа обращается к другой. Например, этот чат обращается к API моделей, отправляя запрос и получая ответ.'],
+[['vpn','впн'],'VPN создаёт зашифрованный туннель до другого сервера и подменяет ваш IP. Скрывает трафик от провайдера, но не делает вас полностью анонимным.'],
+[['шифрован'],'Шифрование превращает данные в нечитаемый набор символов, который можно расшифровать только ключом. Современные стандарты — AES и RSA.'],
+[['процессор'],'Процессор (CPU) — «мозг» компьютера: выполняет команды программ. Скорость измеряется в ГГц, а мощность зависит ещё от числа ядер.'],
+[['оперативн'],'Оперативная память (RAM) — быстрая временная память для работающих программ. Выключили питание — данные пропали.'],
+[['бит','байт'],'Бит — минимальная единица информации (0 или 1). В одном байте 8 бит, в килобайте 1024 байта.'],
+[['пирамид'],'Пирамида Хеопса в Гизе построена около 2560 г. до н. э., высота изначально ≈146 м. Больше 3800 лет была самым высоким сооружением мира.'],
+[['наполеон'],'Наполеон Бонапарт (1769–1821) — французский полководец, император Франции. Проиграл при Ватерлоо в 1815 году и умер на острове Святой Елены.'],
+[['вторая мировая','вов','великая отечественная'],'Вторая мировая война длилась с 1 сентября 1939 по 2 сентября 1945 года. Великая Отечественная война — 1941–1945.'],
+[['колумб'],'Христофор Колумб в 1492 году, ища путь в Индию, пересёк Атлантику и достиг Америки (Багамские острова).'],
+[['пётр','петр'],'Пётр I (1672–1725) — первый российский император. Основал Санкт-Петербург в 1703 году, провёл масштабные реформы армии и управления.'],
+[['эверест'],'Эверест (Джомолунгма) — высочайшая вершина мира, 8849 м, в Гималаях. Впервые покорена в 1953 году Хиллари и Тенцингом.'],
+[['байкал'],'Байкал — самое глубокое озеро мира (1642 м) и крупнейший запас пресной воды на планете: около 20% мирового объёма жидкой пресной воды.'],
+[['сахар'],'Сахара — крупнейшая жаркая пустыня мира, около 9 млн км² (почти как США).'],
+[['амазонк'],'Амазонка — самая полноводная река мира, длина около 6400 км. Её бассейн — крупнейший тропический лес планеты.'],
+[['тихий океан'],'Тихий океан — самый большой и глубокий: около 165 млн км². В нём находится Марианская впадина (≈11 км глубиной).'],
+[['пушкин'],'Александр Сергеевич Пушкин (1799–1837) — великий русский поэт. Автор «Евгения Онегина», «Руслана и Людмилы», «Капитанской дочки». Погиб на дуэли.'],
+[['толстой'],'Лев Николаевич Толстой (1828–1910) — писатель, автор «Войны и мира», «Анны Карениной» и «Воскресения».'],
+[['достоевск'],'Фёдор Михайлович Достоевский (1821–1881) — автор «Преступления и наказания», «Идиота», «Братьев Карамазовых».'],
+[['пифагор'],'Теорема Пифагора: в прямоугольном треугольнике a² + b² = c², где c — гипотенуза.'],
+[['дискриминант','квадратное уравнение'],'Для ax² + bx + c = 0: D = b² − 4ac. Если D > 0 — два корня x = (−b ± √D) / 2a, если D = 0 — один, если D < 0 — действительных корней нет.'],
+[['число пи','пи равно'],'π ≈ 3,14159265358979 — отношение длины окружности к диаметру. Площадь круга = πr².'],
+[['золотое сечение'],'Золотое сечение ≈ 1,618 — пропорция, при которой целое относится к большей части так же, как большая часть к меньшей.'],
+[['сон ','спать','бессонниц'],'Взрослому обычно нужно 7–9 часов сна. Помогает: постоянный режим, прохладная тёмная комната, без экранов за час до сна. Если проблемы долго — стоит сходить к врачу.'],
+[['витамин d','витамин д'],'Витамин D вырабатывается в коже под солнцем и нужен костям и иммунитету. Принимать добавки стоит по рекомендации врача и после анализа.'],
+[['помодоро'],'Помодоро: 25 минут сосредоточенной работы, затем 5 минут отдыха; после четырёх подходов — перерыв 15–30 минут.'],
+[['медитац'],'Простая медитация: сядь удобно, закрой глаза, 5 минут просто следи за дыханием. Отвлёкся — мягко вернись к дыханию.'],
+[['блины','блинчик'],'Блины: 2 яйца, 500 мл молока, 200 г муки, 1 ст. л. сахара, щепотка соли, 2 ст. л. масла. Смешай, дай постоять 20 минут и жарь на горячей сковороде с двух сторон.'],
+[['яичниц'],'Яичница: разогрей сковороду с маслом на среднем огне, разбей яйца, посоли и жарь 3–4 минуты до нужной готовности.'],
+[['паста','макарон'],'Вари пасту в хорошо подсоленной воде (10 г соли на литр) по времени на упаковке минус минута, смешай с соусом на сковороде и добавь немного воды от варки.'],
+[['борщ'],'Борщ: свари мясной бульон, добавь картофель, затем зажарку из лука, моркови и свёклы с томатной пастой, капусту. Закончи чесноком, зеленью и сметаной.'],
+[['кит'],'Синий кит — самое большое животное в истории Земли: до 30 м и около 150 тонн.'],
+[['слон'],'Слоны — самые большие наземные животные, живут до 60–70 лет и имеют отличную память. Беременность длится около 22 месяцев.'],
+[['осьминог'],'У осьминога три сердца, голубая кровь и девять «мозгов»: один центральный и по одному в каждом щупальце.'],
+[['динозавр'],'Динозавры доминировали на Земле около 165 млн лет и в основном вымерли ~66 млн лет назад — вероятно, после падения астероида. Их потомки — птицы.'],
+[['россия','россии'],'Россия — крупнейшая страна мира, около 17,1 млн км². Столица — Москва, население — примерно 146 млн человек.'],
+[['москва'],'Москва — столица России, основана в 1147 году. Крупнейший город страны, население свыше 13 млн человек.'],
+[['claude','клод'],'Claude — семейство ИИ-ассистентов от Anthropic. Подключи его в «Модели и ключи», чтобы получать развёрнутые ответы.'],
+];
+const ROM=[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];
+const rom=n=>{let r='';for(const[v,c]of ROM)while(n>=v){r+=c;n-=v}return r};
+const isPr=n=>{if(n<2||!Number.isInteger(n))return false;for(let i=2;i*i<=n;i++)if(n%i===0)return false;return true};
+const kb=l=>{let best=0,ans='';for(const[ks,a]of KB){let sc=0;for(const k of ks)if((' '+l+' ').includes(k.endsWith(' ')?' '+k:k))sc=Math.max(sc,k.length);if(sc>best){best=sc;ans=a}}return best>=3?ans:''};
+const HELP=['Я **GoType Mini** — офлайн-помощник из правил и базы знаний (не нейросеть). Умею:','- считать: `12*(3+4)`, `15% от 200`, `среднее 4 8 15`','- единицы и даты: `10 км в мили`, `день недели 01.01.2030`, `сколько дней до 31.12.2026`','- математика: `корень из 144`, `факториал 10`, `2024 в римские`','- знания: космос, природа, история, IT, здоровье, кулинария — `что такое блокчейн`','- столицы, переводы слов, факты, загадки, цитаты, советы','- игры: `угадай число`, `камень ножницы бумага`, `выбери: чай, кофе`','- утилиты: `придумай пароль 16`, `имт рост 175 вес 70`, `переверни: слово`','- память: `запомни …`, `меня зовут …`, `что ты помнишь`','Для сложных вопросов подключи настоящую модель в «Модели и ключи».'].join('\n');
+const fmt=n=>String(+n.toFixed(4)).replace('.',',');
+function brain0(raw){const q=raw.trim(),l=q.toLowerCase().replace(/ё/g,'е').replace(/,(?=\d)/g,'.'),R=a=>NR('r'+_h(String(a[0])),a),d=new Date();let m;
+ if(m=q.match(/^(?:переверни|reverse)[:\s]+([\s\S]+)/i))return '`'+[...m[1]].reverse().join('')+'`';
+ if(m=q.match(/^сколько слов[^:]*[:\s]+([\s\S]+)/i))return 'Слов: **'+m[1].trim().split(/\s+/).length+'**, символов: **'+m[1].length+'**';
+ if(m=l.match(/(\d+(?:\.\d+)?)\s*%\s*от\s*(\d+(?:\.\d+)?)/))return fmt(m[1]*m[2]/100)+' — это '+m[1]+'% от '+m[2];
+ const ex=l.replace(/сколько будет|посчитай|вычисли|реши|чему равно|равно|=|\?/g,'').replace(/[x×]/g,'*').replace(/[÷:]/g,'/').replace(/\^/g,'**').trim();
+ if(/^[\d\s+\-*/().]+$/.test(ex)&&/\d/.test(ex)&&/[+\-*/]/.test(ex.replace(/^-/,''))){try{const v=Function('"use strict";return ('+ex+')')();if(isFinite(v))return '**'+fmt(v)+'**'}catch(e){}}
+ for(const u of U)if(u[0].test(l)&&(m=l.match(/-?\d+(?:\.\d+)?/)))return fmt(u[1](+m[0]))+' '+u[2];
+ if(m=l.match(/столиц[а-я]*\s+(\S+)/)){const c=CAP[m[1]];if(c)return 'Столица — **'+c+'**.'}
+ if(/(который|сколько)\s+(сейчас\s+)?час|время/.test(l))return 'Сейчас '+d.toTimeString().slice(0,5)+'.';
+ if(/какое\s+(сегодня\s+)?число|дата|какой\s+(сегодня\s+)?день/.test(l))return 'Сегодня '+d.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'.';
+ if(/анекдот|шутк|пошути/.test(l))return NR('jk',JK);
+ if(/монет|орел или решка/.test(l))return (Math.random()<.5?'Орёл 🦅':'Решка 🪙');
+ if(/кубик/.test(l))return 'Выпало: **'+(1+Math.floor(Math.random()*6))+'** 🎲';
+ if(m=l.match(/случайн[а-я]*\s+число(?:\s+от\s+(-?\d+)\s+до\s+(-?\d+))?/)){const a=+(m[1]||1),b=+(m[2]||100);return String(Math.min(a,b)+Math.floor(Math.random()*(Math.abs(b-a)+1)))}
+ if(/как меня зовут|мое имя/.test(l)){const n=(S.mem||'').match(/(?:зовут|имя)[^\n]*?([А-ЯA-Z][\wа-яё-]+)/);return n?'Тебя зовут **'+n[1]+'**.':'Пока не знаю. Напиши «запомни: меня зовут …».'}
+ if(/что ты помнишь|моя память|что обо мне/.test(l))return S.mem?'Вот что я помню:\n'+S.mem:'Память пока пуста. Напиши «запомни …».';
+ if(m=l.match(/корен[ьяю]\s+из\s+(\d+(?:\.\d+)?)/))return '√'+m[1]+' = **'+fmt(Math.sqrt(+m[1]))+'**';
+ if(m=l.match(/(\d+(?:\.\d+)?)\s+в\s+степени\s+(-?\d+(?:\.\d+)?)/))return m[1]+'^'+m[2]+' = **'+fmt(Math.pow(+m[1],+m[2]))+'**';
+ if(m=l.match(/факториал\s+(\d+)/)){const n=+m[1];if(n>20)return 'Для чисел больше 20 результат слишком велик для точного расчёта.';let f=1;for(let i=2;i<=n;i++)f*=i;return n+'! = **'+f+'**'}
+ if(m=l.match(/(\d+)\s+(?:это\s+)?прост/)||l.match(/простое\s+ли\s+(?:число\s+)?(\d+)/)||l.match(/является\s+ли\s+(\d+)\s+прост/))return m[1]+(isPr(+m[1])?' — простое число.':' — не простое число.');
+ if(m=l.match(/(\d+)\s+в\s+римск/)){const n=+m[1];return n>0&&n<4000?n+' = **'+rom(n)+'**':'Римскими цифрами я пишу числа от 1 до 3999.'}
+ if(m=l.match(/фибоначчи\s*(\d+)?/)){const n=Math.min(+(m[1]||10),30),a=[0,1];while(a.length<n)a.push(a[a.length-1]+a[a.length-2]);return a.slice(0,n).join(', ')}
+ if(/сколько дней до нового года|до нового года/.test(l)){const y=d.getFullYear()+1,n=Math.ceil((new Date(y,0,1)-d)/864e5);return 'До Нового года осталось **'+n+'** дн. 🎄'}
+ if(m=l.match(/(?:переведи|как по-английски|по-английски)\s*[:\s]*([а-я]+)/)){const w=TR.find(x=>x[0]===m[1]);if(w)return m[1]+' → **'+w[1]+'**'}
+ if(m=l.match(/(?:как по-русски|переведи с английского)\s*[:\s]*([a-z ]+)/)){const w=TR.find(x=>x[1]===m[1].trim());if(w)return m[1].trim()+' → **'+w[0]+'**'}
+ if(/интересный факт|расскажи факт|удиви|факт/.test(l))return '💡 '+NR('fc',FACTS);
+ if(/загадк/.test(l))return '🧩 '+NR('rd',RID);
+ if(/цитат|мотивац|вдохнов/.test(l))return NR('qt',QT);
+ if(/совет|как (?:быть )?продуктивн|как успевать/.test(l))return '💡 '+NR('tp',TIPS);
+ if(/ты умный|молодец|круто|класс/.test(l))return R(['Спасибо! Стараюсь 😊','Приятно слышать!']);
+ if(/ты глупый|тупой|дурак/.test(l))return 'Я простая офлайн-версия, поэтому знаю не всё. Подключи настоящую модель в «Модели и ключи» — она ответит лучше.';
+ if(/скучно/.test(l))return 'Давай разомнёмся: могу рассказать факт, загадать загадку, пошутить или дать цитату. Что выберешь?';
+ if(/устал|грустно|плохо на душе|одинок/.test(l))return 'Мне жаль, что так. Сделай паузу: глубокий вдох на 4 счёта, выдох на 6 — несколько раз. Если тяжело долго, поговори с близким человеком или специалистом. Я рядом, если хочешь просто пообщаться.';
+ if(/спокойной ночи|доброй ночи/.test(l))return 'Спокойной ночи! 🌙';
+ if(/доброе утро/.test(l))return 'Доброе утро! ☀️ Чем займёмся?';
+ if(/умеешь|помощь|help|что ты можешь/.test(l))return HELP;
+ if(/кто ты|как тебя зовут|ты кто/.test(l))return 'Я GoType Mini — простой помощник, который работает прямо в этом файле без интернета.';
+ if(/как дела|как ты(?![а-я])/.test(l))return R(['Нормально! Чем помочь?','Отлично, готов считать и шутить.']);
+ if(/^(привет|здравствуй|хай|добрый|hello|hi)/.test(l))return R(['Привет! 👋','Здравствуй! Чем помочь?']);
+ if(/спасибо|благодар/.test(l))return 'Пожалуйста!';
+ if(/^(пока|до свидания|bye)/.test(l))return 'Пока! 👋';
+ const ks=kbs(l);if(ks.length){return kbSay(ks)}
+ return 'Не знаю, как на это ответить: я офлайн-помощник из простых правил и небольшой базы знаний.\n\n'+HELP}
+// ===== Mini+ : больше знаний и понимания
+const R0=a=>a[Math.floor(Math.random()*a.length)];
+let QR=[];const CTX={kind:'',list:[],i:0,game:null};
+JK.push('— Доктор, я забываю всё подряд. — Давно? — Что давно?','Программист ложится спать и ставит два будильника: один — чтобы проснуться, второй — чтобы убедиться, что первый сработал.','— Почему у программиста мокрые очки? — Потому что он не умеет C#… он видит только Java.','Хороший день — это когда код работает с первого раза. Но тогда стоит насторожиться.','— Сколько программистов нужно, чтобы вкрутить лампочку? — Ни одного, это аппаратная проблема.','Пожарный спрашивает кота: «Чего ты на дереве сидишь?» — «Тренируюсь быть интересным для вашей службы».');
+FACTS.push('Акулы существуют дольше деревьев: им более 400 млн лет.','У жирафа и человека одинаковое число шейных позвонков — семь.','Эйфелева башня летом выше на 10–15 см из-за расширения металла.','Средняя туча весит около 500 тонн — как 80 слонов.','Муравьи не спят и живут колониями до миллионов особей.','Тунец и акулы должны плыть, чтобы дышать.','Слово «робот» ввёл чешский писатель Карел Чапек в 1920 году.','В космосе нельзя плакать как на Земле: слёзы не стекают, а собираются шаром.');
+RID.push('Без окон, без дверей полна горница людей. — Огурец.','Два конца, два кольца, посередине гвоздик. — Ножницы.','Висит груша — нельзя скушать. — Лампочка.','Что можно приготовить, но нельзя съесть? — Уроки.');
+QT.push('«Лучшее время посадить дерево было 20 лет назад. Следующее лучшее — сегодня.» — китайская пословица','«Ты не обязан быть великим, чтобы начать, но обязан начать, чтобы стать великим.» — Зиг Зиглар','«Воображение важнее знания.» — Альберт Эйнштейн','«Падаю семь раз — встаю восемь.» — японская пословица');
+TIPS.push('Заведи привычку 5 минут утром планировать день — это экономит часы.','Учи язык понемногу, но каждый день: 15 минут лучше, чем 2 часа раз в неделю.','Если залип в телефоне — поставь его в другую комнату на час работы.','Сделай трудное первым («съешь лягушку»): остальной день будет легче.');
+TR.push(['мама','mom'],['папа','dad'],['брат','brother'],['сестра','sister'],['море','sea'],['гора','mountain'],['лес','forest'],['дерево','tree'],['цветок','flower'],['птица','bird'],['рыба','fish'],['вечер','evening'],['утро','morning'],['неделя','week'],['год','year'],['слово','word'],['язык','language'],['вопрос','question'],['ответ','answer'],['музыка','music'],['фильм','movie'],['чай','tea'],['кофе','coffee'],['сахар','sugar'],['красота','beauty'],['сильный','strong'],['тихий','quiet'],['холодный','cold'],['горячий','hot'],['новый','new']);
+Object.assign(CAP,{словакии:'Братислава',хорватии:'Загреб',словении:'Любляна',боснии:'Сараево',албании:'Тирана',кипра:'Никосия',исландии:'Рейкьявик',люксембурга:'Люксембург',мальты:'Валлетта',туркмении:'Ашхабад',монголии:'Улан-Батор',непала:'Катманду',бангладеш:'Дакка',шри:'Коломбо',филиппин:'Манила',малайзии:'Куала-Лумпур',сингапура:'Сингапур',ирака:'Багдад',сирии:'Дамаск',ливана:'Бейрут',иордании:'Амман',алжира:'Алжир',туниса:'Тунис',ливии:'Триполи',кении:'Найроби',ганы:'Аккра',перу:'Лима',венесуэлы:'Каракас',уругвая:'Монтевидео',парагвая:'Асунсьон',боливии:'Сукре',эквадора:'Кито'});
+KB.push(
+[['закон ома','сила тока'],'Закон Ома: I = U / R — сила тока равна напряжению, делённому на сопротивление. Мощность P = U · I.'],
+[['электричеств'],'Электричество — движение заряженных частиц (чаще электронов) по проводнику. Единицы: ток — ампер, напряжение — вольт, сопротивление — ом, мощность — ватт.'],
+[['ньютон'],'Исаак Ньютон (1643–1727) — физик и математик: законы движения, закон всемирного тяготения, основы анализа. Три закона: инерция, F = ma, действие равно противодействию.'],
+[['эйнштейн'],'Альберт Эйнштейн (1879–1955) — создатель теории относительности (E = mc²), Нобелевская премия 1921 года за объяснение фотоэффекта.'],
+[['относительност'],'Теория относительности: скорость света постоянна, время и пространство зависят от движения и гравитации. E = mc² связывает массу и энергию.'],
+[['менделеев','периодическ'],'Дмитрий Менделеев в 1869 году создал периодическую систему элементов: свойства повторяются с ростом атомной массы (позже — заряда ядра). Сейчас в таблице 118 элементов.'],
+[['кислород'],'Кислород (O) — газ, около 21% воздуха. Нужен для дыхания и горения. Озон O₃ защищает от ультрафиолета.'],
+[['углекислый','co2'],'CO₂ — углекислый газ: выдыхаем мы, поглощают растения. Он усиливает парниковый эффект и поэтому важен для климата.'],
+[['глобальное потепление','парников','климат'],'Глобальное потепление — рост средней температуры планеты из-за парниковых газов (CO₂, метан), в основном от сжигания топлива. С 1850 года температура выросла примерно на 1,1–1,2 °C.'],
+[['иммунитет'],'Иммунитет — защитная система организма: лейкоциты и антитела находят и уничтожают вирусы и бактерии. Поддерживают: сон, движение, разнообразное питание, вакцинация.'],
+[['вакцин'],'Вакцина «обучает» иммунитет узнавать возбудителя без болезни — безопасно и заранее. Графики прививок лучше уточнять у врача.'],
+[['белок','белки'],'Белки — строительный материал клеток и ферменты. Источники: мясо, рыба, яйца, творог, бобовые, орехи.'],
+[['витамин c','витамин с'],'Витамин C участвует в работе иммунитета и синтезе коллагена. Много в цитрусовых, шиповнике, перце, капусте.'],
+[['ссср','советский союз'],'СССР существовал с 1922 по 1991 год. Столица — Москва, 15 республик. Первый спутник (1957) и первый человек в космосе (1961) — достижения СССР.'],
+[['древний рим','римская импер'],'Рим по легенде основан в 753 г. до н. э. Республика → империя при Августе (27 г. до н. э.). Западная Римская империя пала в 476 г.'],
+[['интеграл'],'Интеграл — это «сумма бесконечно малых»: площадь под кривой. Обратная операция к производной. Пример: ∫x dx = x²/2 + C.'],
+[['производн'],'Производная — скорость изменения функции. Примеры: (x²)′ = 2x, (sin x)′ = cos x, (const)′ = 0.'],
+[['логарифм'],'Логарифм log_a(b) — это степень, в которую нужно возвести a, чтобы получить b. Например, log₂(8) = 3, lg(1000) = 3.'],
+[['процент'],'Процент — сотая доля. Чтобы найти p% от числа: число × p / 100. Попробуй: `15% от 2400`.'],
+[['sql'],'SQL — язык запросов к базам данных. Пример: `SELECT name FROM users WHERE age > 18 ORDER BY name;`'],
+[['react','реакт'],'React — библиотека JavaScript для интерфейсов из компонентов: данные (state) меняются — страница обновляется сама.'],
+[['linux','линукс'],'Linux — семейство свободных операционных систем на ядре Линуса Торвальдса (1991). Основа Android, серверов и суперкомпьютеров.'],
+[['wifi','wi-fi','вайфай'],'Wi-Fi — беспроводная локальная сеть по радиоволнам 2,4 / 5 / 6 ГГц. Защита: WPA2/WPA3 и длинный пароль.'],
+[['bluetooth','блютуз'],'Bluetooth — беспроводная связь на небольшие расстояния (до ~10–100 м) для наушников, часов, клавиатур.'],
+[['облачн'],'Облачные сервисы хранят данные и запускают программы на серверах в интернете (Google Drive, iCloud). Доступ — с любого устройства.'],
+[['фишинг'],'Фишинг — обман с поддельными письмами и сайтами ради паролей и денег. Защита: проверяй адрес сайта, не переходи по ссылкам из подозрительных писем, включи двухфакторную защиту.'],
+[['пароль','парол'],'Надёжный пароль: 12+ символов, уникальный для каждого сайта, лучше фраза из нескольких слов. Храни в менеджере паролей и включи двухфакторную аутентификацию. Могу сгенерировать: `придумай пароль 16`.'],
+[['цикл'],'Цикл в Python:\n```python\nfor i in range(5):\n    print(i)\n```\nЦикл while: `while x < 10: x += 1`.'],
+[['функци'],'Функция в Python:\n```python\ndef hello(name):\n    return "Привет, " + name\n```\nВ JavaScript: `const hello = n => "Привет, " + n;`'],
+[['сортиров'],'Сортировка: Python — `sorted(a)` или `a.sort()`; JavaScript — `a.sort((x,y)=>x-y)` для чисел.'],
+[['плов'],'Плов: обжарь мясо и лук, добавь морковь (соломкой), посоли, добавь специи (зира, барбарис), залей кипятком чуть выше моркови, 40 мин тушить. Затем рис (1 : 1,5 к воде), чеснок, под крышкой на слабом огне 20–25 мин.'],
+[['омлет'],'Омлет: 3 яйца взбей с 50 мл молока и щепоткой соли, вылей на сковороду с маслом, готовь на слабом огне под крышкой 4–5 минут.'],
+[['кофе'],'Кофе: заваривай водой ~92–95 °C, не кипятком. Пропорция для фильтра — 60 г на литр воды. Взрослым комфортно до 3–4 чашек в день.'],
+[['английск','выучить язык','изучать язык'],'Как учить язык: 15–30 минут каждый день, слова — в контексте и фразами, слушай подкасты и фильмы с субтитрами, говори вслух, повторяй с интервалами (Anki).'],
+[['копить','накопить','сбережен','бюджет'],'Правило 50/30/20: 50% доходов — обязательные расходы, 30% — желания, 20% — накопления. Создай «подушку» на 3–6 месяцев расходов. Это общая идея, не финансовый совет.'],
+[['собеседован'],'К собеседованию: изучи компанию, подготовь рассказ о себе на 1–2 минуты, 3 примера достижений (по схеме «ситуация — действие — результат») и свои вопросы работодателю.'],
+[['резюме'],'Резюме: 1–2 страницы, сверху контакты и цель, затем опыт (от последнего) с цифрами результатов, навыки, образование. Подгоняй под каждую вакансию.'],
+[['письмо','email','имейл'],'Шаблон письма начальнику:\n\n**Тема:** Кратко о сути\n\nЗдравствуйте, [Имя]!\n\n[Одно предложение — зачем пишу]. [2–3 предложения с деталями]. [Что нужно от адресата и к какому сроку].\n\nСпасибо! С уважением, [Имя]'],
+[['тренировк'],'План на неделю (новичок): Пн — ноги и корпус, Вт — ходьба/кардио 30 мин, Ср — отдых или растяжка, Чт — верх тела, Пт — кардио, Сб — прогулка или спорт для удовольствия, Вс — отдых. Нагрузку повышай постепенно; при проблемах со здоровьем сначала к врачу.'],
+[['подарок','подарк'],'Идеи подарка маме: цветы и тёплая открытка, качественный плед или халат, сертификат в спа, фотокнига с семейными снимками, красивый чайный набор, поездка на выходные. Главное — внимание и личная записка.'],
+[['стресс'],'Против стресса: дыхание 4-6, прогулка 15 минут, сон 7–9 часов, ограничь новости и кофеин, поговори с близкими. Если тревога держится — обратись к специалисту.']
+);
+const ST=[[/сколько тебе лет|когда ты родился/,'Я родился, когда открыли этот файл, — так что совсем молодой 😄'],[/ты человек|ты живой|ты настоящий/,'Нет, я программа: GoType Mini работает по правилам прямо на твоём устройстве.'],[/кто тебя (создал|сделал|придумал)/,'Меня сделали в проекте GoType. Внутри — правила и небольшая база знаний, без нейросети.'],[/что (ты )?делаешь|чем занимаешься/,'Жду твоих вопросов 🙂 Могу посчитать, объяснить или развлечь.'],[/где ты живеш/,'Прямо в этом файле, в памяти твоего устройства.'],[/люблю тебя|ты мне нравишься/,'Спасибо, мне приятно 💙'],[/^(мне )?(весело|радостно|счастлив|ура)/,'Здорово! Рад за тебя 🎉'],[/злюсь|бесит|раздражает|злой/,'Понимаю. Попробуй 10 медленных вдохов-выдохов или короткую прогулку — эмоции быстро утихают. Хочешь — расскажи, что случилось.'],[/тревож|страшно|волнуюсь|паник/,'Давай замедлимся: назови 5 вещей, которые видишь, 4 — которые слышишь, 3 — которые можешь потрогать. Упражнение «5-4-3-2-1» возвращает в «здесь и сейчас».'],[/не могу уснуть|не сплю/,'Проветри комнату, убери экран, попробуй дыхание 4-7-8 (вдох 4, задержка 7, выдох 8). Если бессонница долго — к врачу.'],[/расскажи о себе/,'Я GoType Mini: считаю, переводю единицы, знаю десятки тем, играю, шучу и помню твои заметки. Спроси `что ты умеешь`.'],[/^(ок|ладно|понятно|ясно|хорошо)$/,'👍'],[/^(да|нет)$/,'Понял. Что дальше?']];
+const GEN={joke:()=>R0(JK),fact:()=>'💡 '+R0(FACTS),riddle:()=>'🧩 '+R0(RID),quote:()=>R0(QT),tip:()=>'💡 '+R0(TIPS)};
+const lev=(a,b)=>{const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]};
+const kbs=l=>{const W=l.split(/[^a-zа-я0-9+#]+/).filter(Boolean),r=[];KB.forEach(([ks,a])=>{let sc=0;for(const k0 of ks){const k=k0.trim();if((' '+l+' ').includes(k0.endsWith(' ')?' '+k0:k0))sc=Math.max(sc,k.length+2);else if(k.length>=5)for(const w of W)if(w.length>=4&&lev(w.slice(0,k.length),k)<=1)sc=Math.max(sc,k.length)}if(sc>=3)r.push([sc,a])});return r.sort((x,y)=>y[0]-x[0]).map(x=>x[1])};
+const unk=l=>{const W=l.split(/[^a-zа-я]+/).filter(w=>w.length>3),nm=S.cfg.name,hit=KB.filter(([ks])=>ks.some(k=>W.some(w=>w.length>4&&lev(w.slice(0,5),k.trim().slice(0,5))<=1))).slice(0,3).map(([ks])=>ks[0].trim());QR=hit.length?hit.map(x=>'Что такое '+x):['Что ты умеешь?','Расскажи факт'];return 'Это сложнее, чем я умею'+(nm?', '+nm:'')+'. '+(hit.length?'Может, тебя интересует: '+hit.join(', ')+'?':'Попробуй спросить короче или посмотри, что я умею.')+'\n\nДля развёрнутых ответов подключи настоящую модель в «Модели и ключи» (есть бесплатные).'};
+function brain(raw){QR=[];const pk=CTX.kind;const q=raw.trim(),l=q.toLowerCase().replace(/ё/g,'е').replace(/([а-яa-z])\1{2,}/g,'$1').replace(/,(?=\d)/g,'.').replace(/[!?.]+$/,'').trim(),nm=S.cfg.name,d=new Date();let m;
+ const out=a=>{if(!QR.length)QR=CTX.kind==='kb'?['Подробнее','Расскажи факт']:GEN[CTX.kind]?['Ещё']:['Что ты умеешь?','Расскажи факт','Пошути'];return a};
+ if(CTX.game){if(/^\d+$/.test(l)){const g=CTX.game,v=+l;g.t++;if(v===g.n){CTX.game=null;QR=['Угадай число','Расскажи факт'];return '🎉 Угадал за **'+g.t+'** поп.! Это '+g.n+'.'}QR=['сдаюсь'];return v<g.n?'Больше ⬆️':'Меньше ⬇️'}if(/сдаюсь|не знаю/.test(l)){const n=CTX.game.n;CTX.game=null;return 'Это было **'+n+'**.'}}
+ if(/загадай число|угадай число|поиграем|сыграем/.test(l)){CTX.game={n:1+Math.floor(Math.random()*100),t:0};return '🎯 Я загадал число от 1 до 100. Пиши догадку!'}
+ if(/камень.*ножниц|^(камень|ножницы|бумага)$/.test(l)){const o=['камень','ножницы','бумага'],w={камень:'ножницы',ножницы:'бумага',бумага:'камень'};QR=o;if(!o.includes(l))return 'Выбирай:';const b=R0(o);return 'Я выбрал **'+b+'**. '+(b===l?'Ничья 🤝':w[l]===b?'Ты победил 🎉':'Я победил 😎')}
+ if(m=l.match(/меня зовут\s+([а-яa-z-]+)/)){const n=m[1][0].toUpperCase()+m[1].slice(1);S.cfg.name=n;S.mem=(S.mem?S.mem+'\n':'')+'- Пользователя зовут '+n;save();return out('Приятно познакомиться, **'+n+'**! Запомнил 🧠')}
+ if(/^(еще|давай еще|еще раз|другой|другая|другое|следующ\S*|еще одн\S*|подробнее|расскажи подробнее|а еще|что еще)$/.test(l)){
+  if(pk==='kb')return out(kbNext()||'Больше по этой теме у меня нет. Подключи настоящую модель в «Модели и ключи» — она расскажет глубже.');
+  if(GEN[pk])return out(GEN[pk]())}
+ if(m=q.match(/^(?:научи|выучи)[:\s]+(.+?)\s*(?:=>|->|=)\s*([\s\S]+)/i)){GN.teach(m[1].trim(),m[2].trim());return out('Выучил 🧠 Теперь на «'+m[1].trim()+'» я отвечу твоими словами. Нейросеть переобучится при следующем вопросе.')}
+ CTX.kind='';
+ if(m=l.match(/столиц[а-я]*\s+(?:у\s+|в\s+)?([а-я]+)/)){if(CAP[m[1]]){CTX.kind='cap';return out('Столица — **'+CAP[m[1]]+'**.')}}
+ if(pk==='cap'&&(m=l.match(/^(?:а|и)\s+(?:у\s+|в\s+)?([а-я]+)/))&&CAP[m[1]])return out('Столица — **'+CAP[m[1]]+'**.');
+ if(/^(привет|здравствуй|хай|добрый|hello|hi)/.test(l)&&l.length<25)return out(R0(['Привет','Здравствуй','Рад тебя видеть'])+(nm?', '+nm:'')+'! 👋 Чем помочь?');
+ for(const[r,a]of ST)if(l.length<60&&r.test(l))return out(a);
+ const dt=l.match(/(\d{1,2})[./](\d{1,2})[./](\d{4})/);
+ if(dt){const D=new Date(+dt[3],dt[2]-1,+dt[1]);if(/день недели|какой день|на какой день/.test(l))return out(dt[0]+' — **'+D.toLocaleDateString('ru-RU',{weekday:'long'})+'**.');if(/сколько дней|до |прошло/.test(l)){const n=Math.round((D-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);return out(n>=0?'До '+dt[0]+' осталось **'+n+'** дн.':'С '+dt[0]+' прошло **'+(-n)+'** дн.')}}
+ if(m=l.match(/сколько процентов\s+(\d+(?:\.\d+)?)\s+от\s+(\d+(?:\.\d+)?)/))return out(m[1]+' — это **'+fmt(m[1]/m[2]*100)+'%** от '+m[2]);
+ if(m=l.match(/(увеличь|уменьши)\s+(\d+(?:\.\d+)?)\s+на\s+(\d+(?:\.\d+)?)\s*%/))return out('**'+fmt(m[2]*(1+(m[1]==='увеличь'?1:-1)*m[3]/100))+'**');
+ if(/имт|индекс массы/.test(l)){const a=l.match(/рост\D*(\d+)/),w=l.match(/вес\D*(\d+)/);if(a&&w){const b=w[1]/Math.pow(a[1]/100,2);return out('ИМТ = **'+fmt(+b.toFixed(1))+'** — '+(b<18.5?'ниже нормы':b<25?'в пределах нормы':b<30?'выше нормы':'значительно выше нормы')+'. Это лишь ориентир, не диагноз.')}return 'Напиши так: `имт рост 175 вес 70`'}
+ if(m=l.match(/площадь круга\D*(\d+(?:\.\d+)?)/))return out('S = π·r² = **'+fmt(Math.PI*m[1]*m[1])+'**');
+ if(m=l.match(/площадь (?:прямоугольника|квадрата)\D*(\d+(?:\.\d+)?)(?:\D+(\d+(?:\.\d+)?))?/))return out('S = **'+fmt(m[1]*(m[2]||m[1]))+'**');
+ if(m=l.match(/(?:среднее|среднее арифметическое)\s*:?\s*([\d.\s]+)/)){const a=m[1].match(/\d+(?:\.\d+)?/g);if(a&&a.length>1)return out('Среднее = **'+fmt(a.reduce((x,y)=>x+ +y,0)/a.length)+'**')}
+ if(/парол/.test(l)&&/придумай|сгенерируй|создай/.test(l)){const n=Math.min(+(l.match(/\d+/)||[14])[0],64),cs='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789!@#$%&*';return out('`'+[...crypto.getRandomValues(new Uint32Array(n))].map(x=>cs[x%cs.length]).join('')+'`\n\nСохрани в менеджере паролей. Пароль создан на твоём устройстве.')}
+ if(m=q.match(/^выбери[:\s]+(.+)/i)){const o=m[1].split(/\s*(?:,|;| или )\s*/).filter(Boolean);if(o.length>1)return out('Я выбираю: **'+R0(o)+'**')}
+ if(m=q.match(/^(?:верхний регистр|в верхний регистр)[:\s]+([\s\S]+)/i))return m[1].toUpperCase();
+ if(m=q.match(/^(?:нижний регистр|в нижний регистр)[:\s]+([\s\S]+)/i))return m[1].toLowerCase();
+ if(m=l.match(/^палиндром[:\s]+(.+)/)){const t=m[1].replace(/[^a-zа-я0-9]/g,'');return t===[...t].reverse().join('')?'Да, это палиндром ✅':'Нет, не палиндром.'}
+ if(m=l.match(/^(?:что такое|кто такой|кто такая|кто такие|расскажи про|расскажи о|объясни(?: что такое)?|что значит|определение|как работает)\s+(.+)/)){const ks=kbs(m[1]);if(ks.length){return out(kbSay(ks))}}
+ const kd=/анекдот|шутк|пошути/.test(l)?'joke':/загадк/.test(l)?'riddle':/цитат|мотивац|вдохнов/.test(l)?'quote':/совет|продуктивн/.test(l)?'tip':/факт|удиви/.test(l)?'fact':'';if(kd)CTX.kind=kd;
+ const r=brain0(raw);if(r.startsWith('Не знаю, как')){const z=GN.ask(l);if(z)return out(z)}return out(r.startsWith('Не знаю, как')?unk(l):r)}
+
+// ===== Mini++ : без повторов + больше знаний
+const _h=s=>{let x=0;for(let i=0;i<s.length;i++)x=(x*31+s.charCodeAt(i))|0;return x.toString(36)};
+S.nr=S.nr&&typeof S.nr==='object'?S.nr:{};S.seen=S.seen&&typeof S.seen==='object'?S.seen:{};
+const NR=(k,a)=>{let u=S.nr[k]||[],f=a.filter(x=>!u.includes(_h(String(x))));if(!f.length){const l=u[u.length-1];u=l?[l]:[];f=a.filter(x=>!u.includes(_h(String(x))));if(!f.length)f=a}const x=f[Math.floor(Math.random()*f.length)];u.push(_h(String(x)));S.nr[k]=u.slice(-500);save();return x};
+const kbOne=a=>{const s=S.seen[_h(a)];S.seen[_h(a)]=1;save();return s?'Напомню, об этом я уже говорил:\n\n'+a:a};
+const kbSay=ks=>{CTX.kind='kb';CTX.list=ks;CTX.i=0;return kbOne(ks[0])};
+const kbNext=()=>{while(CTX.i+1<CTX.list.length){const a=CTX.list[++CTX.i];if(!S.seen[_h(a)])return kbOne(a)}return null};
+JK.push('— Почему программисты любят тёмную тему? — Потому что свет привлекает баги.','Жена мужу: «Купи хлеб, а если будут яйца — возьми десяток». Он вернулся с десятью хлебами: яйца были.','— Как называют программиста без кофе? — Ошибка 404: энергия не найдена.','Два программиста спорят о табах и пробелах. Побеждает тот, у кого настроен автоформат.','В резюме написал: «Опыт — 10 лет, умею гуглить быстрее остальных».','Шахматист сел на диету: ест только пешки.','— Официант, в моём супе муха! — Не кричите, а то все захотят.','Купил будильник с надписью «Бесит». Теперь просыпаюсь до звонка — из принципа.');
+FACTS.push('Бананы слегка радиоактивны из-за калия-40, но совершенно безопасны.','Горячая вода иногда замерзает быстрее холодной — это эффект Мпембы.','Бумагу обычным способом нельзя сложить пополам больше 7–8 раз.','Первое электронное письмо отправили в 1971 году.','«Тетрис» придумал Алексей Пажитнов в 1984 году в Москве.','Свет от Солнца доходит до Земли примерно за 8 минут 20 секунд.','У коал есть отпечатки пальцев, почти неотличимые от человеческих.','Самая короткая война в истории — англо-занзибарская 1896 года: около 40 минут.','Флаг Непала — единственный национальный флаг не прямоугольной формы.','Мозг примерно на 75% состоит из воды.','Австралия шире Луны: ~4000 км против 3474 км.','Орех кешью растёт снаружи «яблока кешью», а не внутри него.','Венеция расположена на 118 островках, соединённых около 400 мостами.','У улитки тысячи крошечных зубов — на языке-тёрке.');
+RID.push('Сто одёжек и все без застёжек. — Капуста.','Без рук, без ног, а ворота открывает. — Ветер.','Не огонь, а жжётся. — Крапива.','Стоит дед во сто шуб одет. — Лук.','Чем больше смотришь, тем меньше видишь. — Темнота.','У какой реки нет воды? — На карте.','Что идёт, но никогда не приходит? — Время.','Зимой белый, летом серый. — Заяц.');
+QT.push('«Знание — сила.» — Фрэнсис Бэкон','«Дорогу осилит идущий.» — русская пословица','«Не бойся идти медленно, бойся стоять на месте.» — китайская пословица','«Сделанное лучше идеального.» — Шерил Сэндберг','«Начни там, где стоишь. Используй то, что имеешь. Делай то, что можешь.» — Артур Эш','«Терпение и труд всё перетрут.» — русская пословица','«Лучше один раз увидеть, чем сто раз услышать.» — русская пословица');
+TIPS.push('Пей стакан воды сразу после пробуждения: после сна организму не хватает жидкости.','Каждые 20 минут у экрана смотри 20 секунд вдаль, а раз в час вставай и разомнись.','Записывай не больше трёх главных задач на день — лучше сделать три, чем распылиться на десять.','За час до сна убери яркие экраны: сон станет глубже.','Перед спонтанной покупкой подожди 24 часа — импульсивных трат станет меньше.','Если тревожно, выпиши мысли на бумагу: на листе они кажутся меньше.','Читай по 10 страниц в день — это больше десятка книг в год.');
+TR.push(['школа','school'],['работа','work'],['город','city'],['страна','country'],['деньги','money'],['время','time'],['любовь','love'],['жизнь','life'],['мир','world'],['звезда','star'],['окно','window'],['дверь','door'],['стол','table'],['машина','car'],['поезд','train'],['самолет','plane'],['яблоко','apple'],['собака','dog'],['кошка','cat'],['улица','street']);
+KB.push(
+[['нептун'],'Нептун — восьмая планета, ледяной гигант с самыми сильными ветрами в системе (до ~2000 км/ч). Год длится около 165 земных лет.'],
+[['венер'],'Венера — вторая планета и самая горячая (около 465 °C) из-за плотной атмосферы из CO₂. Сутки там длиннее года.'],
+[['меркури'],'Меркурий — ближайшая к Солнцу и самая маленькая планета. Год — 88 земных суток; днём около +430 °C, ночью около −180 °C.'],
+[['солнечная систем','плутон','сколько планет'],'В Солнечной системе восемь планет: Меркурий, Венера, Земля, Марс, Юпитер, Сатурн, Уран, Нептун. Плутон с 2006 года — карликовая планета.'],
+[['большой взрыв'],'Большой взрыв — модель начала Вселенной около 13,8 млрд лет назад: из горячего плотного состояния она расширяется до сих пор.'],
+[['мозг'],'В мозге около 86 млрд нейронов. Он весит ~1,4 кг и потребляет около 20% энергии тела.'],
+[['сердце'],'Сердце — мышечный насос: сокращается около 100 тыс. раз в сутки и перекачивает порядка 7000 литров крови.'],
+[['группа крови','группы крови'],'Основные группы крови — O, A, B, AB, плюс резус-фактор (+/−). Совместимость важна при переливании.'],
+[['антибиотик'],'Антибиотики действуют на бактерии, но не на вирусы. Принимай их только по назначению врача и до конца курса.'],
+[['давление'],'Нормальное артериальное давление — около 120/80 мм рт. ст. При стабильно высоких цифрах обратись к врачу.'],
+[['сколько воды'],'Ориентир — около 1,5–2 литров жидкости в день, больше в жару и при нагрузках. Потребность индивидуальна.'],
+[['калори'],'Калория — единица энергии в еде. Взрослым обычно нужно порядка 1800–2600 ккал в день: зависит от возраста, роста и активности.'],
+[['клетчатк'],'Клетчатка — растительные волокна, которые кормят полезные бактерии кишечника. Много в овощах, цельных злаках и бобовых.'],
+[['искусственный интеллект',' ии '],'Искусственный интеллект — программы, решающие задачи, требующие «ума»: распознавание речи, перевод, генерация текста. Современные модели учатся на огромных массивах данных.'],
+[['машинное обучение'],'Машинное обучение — подход, где программа учится на примерах, а не по готовым правилам. Виды: с учителем, без учителя, с подкреплением.'],
+[['алгоритм'],'Алгоритм — чёткая последовательность шагов для решения задачи, как рецепт. Хороший алгоритм быстр и экономен к памяти.'],
+[['база данных','базы данных'],'База данных — организованное хранилище информации. Реляционные (PostgreSQL, MySQL) хранят таблицы и работают через SQL; NoSQL (MongoDB, Redis) — более гибкие форматы.'],
+[['https','http'],'HTTP — протокол передачи данных в вебе. HTTPS добавляет шифрование (TLS), поэтому данные не перехватить по пути.'],
+[['cookie','куки'],'Cookie — небольшие файлы, которые сайт хранит в браузере: вход в аккаунт, настройки, корзина. Их же используют для отслеживания рекламы.'],
+[['docker','докер'],'Docker упаковывает приложение со всеми зависимостями в контейнер, который одинаково запускается на любом компьютере.'],
+[['ip адрес','ip-адрес','dns'],'IP-адрес — адрес устройства в сети (например, 192.168.0.1). DNS переводит понятные имена сайтов в такие адреса.'],
+[['регулярн'],'Регулярные выражения — язык шаблонов для поиска в тексте. Пример: `\\d{3}-\\d{2}` найдёт «123-45».'],
+[['excel','эксель'],'В Excel: `=СУММ(A1:A10)` — сумма, `=СРЗНАЧ(A1:A10)` — среднее, `=ЕСЛИ(A1>0;"да";"нет")` — условие, `=ВПР(...)` — поиск по таблице.'],
+[['биткоин','bitcoin','криптовалют'],'Биткоин — первая криптовалюта (2009, Сатоши Накамото). Работает на блокчейне без центрального банка. Курс сильно колеблется — это не гарантия дохода.'],
+[['инфляци'],'Инфляция — рост цен и снижение покупательной способности денег. Центробанки сдерживают её, меняя ключевую ставку.'],
+[['ипотек'],'Ипотека — кредит на жильё под залог этого жилья. Сравнивай полную стоимость кредита, первый взнос, ставку и страховку.'],
+[['вклад','депозит'],'Вклад — деньги в банке под процент. Сравнивай ставку, срок, капитализацию и участие банка в системе страхования вкладов.'],
+[['бюджет'],'Простое правило 50/30/20: половина дохода — на необходимое, 30% — на желания, 20% — на накопления и долги.'],
+[['демократи'],'Демократия — форма власти, где источник власти — народ: выборы, разделение властей, права меньшинств.'],
+[['конституци'],'Конституция — основной закон государства: устройство власти и права граждан. Остальные законы ей не должны противоречить.'],
+[['оон '],'ООН — международная организация, основана в 1945 году, штаб-квартира в Нью-Йорке. Цели — мир, безопасность, сотрудничество.'],
+[['холодная война'],'Холодная война (1947–1991) — противостояние СССР и США без прямой войны между ними: гонка вооружений, космоса и идеологий.'],
+[['ренессанс','возрождени'],'Ренессанс (XIV–XVI вв.) — эпоха расцвета искусства и науки в Европе: Леонардо да Винчи, Микеланджело, Рафаэль.'],
+[['леонардо'],'Леонардо да Винчи (1452–1519) — художник и изобретатель: «Мона Лиза», «Тайная вечеря», чертежи летательных аппаратов.'],
+[['шекспир'],'Уильям Шекспир (1564–1616) — английский драматург: «Гамлет», «Ромео и Джульетта», «Макбет», «Отелло».'],
+[['моцарт'],'Вольфганг Амадей Моцарт (1756–1791) — австрийский композитор. Начал сочинять в 5 лет; «Волшебная флейта», «Реквием».'],
+[['бетховен'],'Людвиг ван Бетховен (1770–1827) — композитор, писавший музыку, почти полностью потеряв слух. Девятая симфония с «Одой к радости».'],
+[['шахмат'],'В шахматах 64 клетки и по 16 фигур у каждого игрока; цель — поставить мат королю. В начале партии контролируй центр и развивай фигуры.'],
+[['футбол'],'В футболе играют две команды по 11 человек, матч — два тайма по 45 минут. Чемпионат мира проходит раз в четыре года.'],
+[['олимпийск'],'Современные Олимпийские игры возрождены в 1896 году Пьером де Кубертеном; летние и зимние проходят раз в четыре года, чередуясь через два.'],
+[['шоколад'],'Шоколад делают из какао-бобов. Тёмный с высоким содержанием какао богаче антиоксидантами, но калориен — ешь умеренно.'],
+[['гречк'],'Гречка — крупа без глютена, богата белком, железом и магнием. Растение — родственник щавеля и ревеня, не злак.'],
+[['дыхани'],'Для успокоения: вдох на 4 счёта, выдох на 6. Длинный выдох включает «режим покоя» нервной системы и снижает пульс.'],
+[['прокрастинац'],'Прокрастинация — откладывание дел вопреки здравому смыслу. Помогают правило двух минут, дробление задачи и таймер на 10–25 минут.'],
+[['запоминани','как запомнить'],'Лучше запоминать помогают повторения с интервалами, пересказ своими словами, сон и связи с уже знакомым. Зубрёжка за ночь работает хуже.'],
+[['цунами'],'Цунами — гигантские волны от подводных землетрясений или извержений. В океане почти незаметны, у берега вырастают до десятков метров.'],
+[['землетрясени'],'Землетрясение — колебания земной коры при смещении плит. Силу измеряют магнитудой (шкала Рихтера и современные аналоги).'],
+[['северное сияние','полярное сияние'],'Сияние возникает, когда частицы солнечного ветра сталкиваются с атмосферой у полюсов, и газы светятся зелёным и красным.'],
+[['пчел'],'Пчёлы опыляют большую часть культур. За жизнь пчела делает около чайной ложки мёда, а в улье живёт до 50 тыс. особей.'],
+[['собак'],'Собаки одомашнены не менее 15 тысяч лет назад. Нюх у них тоньше человеческого в тысячи раз, и они хорошо читают наши эмоции.'],
+[['кошк'],'Кошки спят 12–16 часов в сутки, мурчат на частоте 25–150 Гц, а усы помогают им ориентироваться в тесноте.'],
+[['дельфин'],'Дельфины — умные млекопитающие: общаются свистами, узнают себя в зеркале и спят одним полушарием мозга.'],
+[['санкт-петербург','петербург'],'Санкт-Петербург основан Петром I в 1703 году. Бывшая столица Российской империи, второй по величине город России.'],
+[['лондон'],'Лондон — столица Великобритании на Темзе, основан римлянами. Знаменит Биг-Беном, Тауэром и колесом обозрения «Лондонский глаз».'],
+[['париж'],'Париж — столица Франции на Сене, около 2 млн жителей в границах города. Эйфелева башня, Лувр, Нотр-Дам.'],
+[['токио'],'Токио — столица Японии и один из крупнейших мегаполисов мира (около 37 млн в агломерации).'],
+[['нью-йорк'],'Нью-Йорк — крупнейший город США, около 8 млн жителей. Статуя Свободы, Бродвей, Центральный парк, штаб-квартира ООН.']
+);
+// нормализация «ё» (запрос приводится к «е») и удаление дублей
+KB.forEach(e=>{e[0]=e[0].map(k=>k.replace(/ё/g,'е'))});TR.forEach(e=>{e[0]=e[0].replace(/ё/g,'е')});
+{const un=a=>{const s=new Set(),r=a.filter(x=>{const k=Array.isArray(x)?(x[1]&&typeof x[1]==='string'&&!x[0].join?x[0]:x[0]):x;const kk=JSON.stringify(k);if(s.has(kk))return false;s.add(kk);return true});a.length=0;a.push(...r)};[JK,FACTS,RID,QT,TIPS,TR].forEach(un);const sa=new Set(),ka=KB.filter(e=>{if(sa.has(e[1]))return false;sa.add(e[1]);return true});KB.length=0;KB.push(...ka)}
+Object.assign(GEN,{joke:()=>NR('jk',JK),fact:()=>'💡 '+NR('fc',FACTS),riddle:()=>'🧩 '+NR('rd',RID),quote:()=>NR('qt',QT),tip:()=>'💡 '+NR('tp',TIPS)});
+
+// ===== GoNet: самодельная нейросеть (обучается прямо в браузере)
+const GN=(()=>{const D=2048,H=32,E=30,SW=new Set('как что кто это про мне для или где когда почему зачем какой какая какие такое расскажи объясни скажи можно нужно есть был была и в на с по из о у а я ты мы вы он она'.split(' '));let W1,b1,W2,b2,idf,C=[],X=[],ok=0,known,job=0;
+const norm=s=>s.toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я0-9]+/g,' ').trim();
+const hs=s=>{let x=7;for(let i=0;i<s.length;i++)x=(x*31+s.charCodeAt(i))>>>0;return x%D};
+const feat=s=>{const f={},add=k=>{const h=hs(k);f[h]=(f[h]||0)+1};norm(s).split(' ').filter(w=>w&&!SW.has(w)).forEach(w=>{const g=' '+w+' ';for(let i=0;i<=g.length-3;i++)add(g.slice(i,i+3));if(w.length>=4)add('#'+w.slice(0,5))});return f};
+const vec=f=>{const i=Object.keys(f).map(Number),v=i.map(j=>f[j]*(idf?idf[j]:1)),n=Math.sqrt(v.reduce((a,b)=>a+b*b,0))||1;return{i,v:v.map(x=>x/n)}};
+const rnd=n=>{const a=new Float32Array(n);for(let k=0;k<n;k++)a[k]=(Math.random()-.5)*.6;return a};
+function* train(){C=[];const sm=[];
+ KB.forEach(([ks,a])=>{const c=C.push(a)-1;ks.forEach(k=>sm.push([k,c]));sm.push([a,c]);a.split(/[.!?]\s+/).forEach(s=>s.length>12&&sm.push([s,c]))});
+ (S.gn||[]).forEach(([q,a])=>{const c=C.push(a)-1;sm.push([q,c],[q,c])});
+ const raw=sm.map(([s,c])=>[feat(s),c]),df=new Float32Array(D);raw.forEach(([f])=>{for(const j in f)df[j]++});
+ idf=df.map(d=>Math.log((raw.length+1)/(d+1))+.1);known=df;
+ X=raw.map(([f,c])=>({...vec(f),c}));const N=C.length;let w1=rnd(D*H),B1=new Float32Array(H),w2=rnd(N*H),B2=new Float32Array(N);
+ const h=new Float32Array(H),dh=new Float32Array(H),z=new Float32Array(N),ord=X.map((_,i)=>i);
+ for(let ep=0;ep<E;ep++){const lr=.6*(1-ep/E)+.05;ord.sort(()=>Math.random()-.5);
+  for(const si of ord){const{i,v,c}=X[si];h.set(B1);
+   for(let k=0;k<i.length;k++){if(Math.random()<.25)continue;const o=i[k]*H,x=v[k]*1.33;for(let m=0;m<H;m++)h[m]+=x*w1[o+m]}
+   for(let m=0;m<H;m++)h[m]=Math.tanh(h[m]);
+   let mx=-1e9;for(let n=0;n<N;n++){let s=B2[n];const o=n*H;for(let m=0;m<H;m++)s+=w2[o+m]*h[m];z[n]=s;if(s>mx)mx=s}
+   let sum=0;for(let n=0;n<N;n++){z[n]=Math.exp(z[n]-mx);sum+=z[n]}
+   dh.fill(0);for(let n=0;n<N;n++){const g=z[n]/sum-(n===c?1:0),o=n*H;for(let m=0;m<H;m++){dh[m]+=g*w2[o+m];w2[o+m]-=lr*g*h[m]}B2[n]-=lr*g}
+   for(let m=0;m<H;m++)dh[m]*=1-h[m]*h[m];
+   for(let k=0;k<i.length;k++){const o=i[k]*H,x=v[k]*1.33;for(let m=0;m<H;m++)w1[o+m]-=lr*x*dh[m]}
+   for(let m=0;m<H;m++)B1[m]-=lr*dh[m]}
+  yield}
+ W1=w1;b1=B1;W2=w2;b2=B2;ok=1}
+const fit=()=>{if(!ok){for(const _ of train());}};
+function warm(){const my=++job,g=train(),st=()=>{if(my!==job||ok)return;g.next().done||setTimeout(st,20)};setTimeout(st,1500)}
+function ask(q){fit();const f=feat(q);if(!Object.keys(f).length)return'';
+ const{i,v}=vec(f),N=C.length,h=new Float32Array(H);h.set(b1);for(let k=0;k<i.length;k++){const o=i[k]*H;for(let m=0;m<H;m++)h[m]+=v[k]*W1[o+m]}
+ for(let m=0;m<H;m++)h[m]=Math.tanh(h[m]);const z=new Float32Array(N);let mx=-1e9,bi=0;
+ for(let n=0;n<N;n++){let s=b2[n];for(let m=0;m<H;m++)s+=W2[n*H+m]*h[m];z[n]=s;if(s>mx){mx=s;bi=n}}
+ let sum=0;for(let n=0;n<N;n++)sum+=Math.exp(z[n]-mx);const p=1/sum,qd=new Float32Array(D);i.forEach((j,k)=>qd[j]=v[k]);
+ let cs=0;X.forEach(s=>{if(s.c!==bi)return;let d=0;for(let k=0;k<s.i.length;k++)d+=qd[s.i[k]]*s.v[k];if(d>cs)cs=d});
+ if(p<.3||cs<.3)return'';const a=kbOne(C[bi]);return(p<.55?'Кажется, речь об этом (не уверен):\n\n':'')+a+'\n\n*🧠 GoNet · уверенность '+Math.round(p*100)+'%*'}
+return{ask,warm,teach:(q,a)=>{S.gn=(S.gn||[]).concat([[q,a]]);save();ok=0;job++},train:fit}})();
+setTimeout(()=>{try{GN.warm()}catch(e){}},0);
+async function localAI(msgs,onTok,sig){const a=brain(msgs[msgs.length-1].content),sp=S.cfg.spd;
+ if(!sp){onTok(a);return}
+ for(let i=0;i<a.length;i+=4){if(sig&&sig.aborted)throw Object.assign(new Error('abort'),{name:'AbortError'});onTok(a.slice(i,i+4));await new Promise(r=>setTimeout(r,sp))}}
+//</mini>
+const $=i=>document.getElementById(i),h=(t,c)=>{const x=document.createElement(t);if(c)x.className=c;return x};
+const IC={menu:'M4 6h16M4 12h16M4 18h16',edit:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',plus:'M12 5v14M5 12h14',up:'M12 19V5M5 12l7-7 7 7',mic:'M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zM6 11a6 6 0 0 0 12 0M12 17v4',copy:'M9 9h11v11H9zM5 15V4h11',redo:'M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7',x:'M6 6l12 12M18 6L6 18',brain:'M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V5a2 2 0 0 0-3-1zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1',gear:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12l2-1-2-4-2 .5-1.5-1.5.5-2-4-2-1 2h-2L8 2 4 4l.5 2L3 7.5 1 7l-2 4 2 1v2l-2 1 2 4 2-.5L5.5 20l-.5 2 4 2 1-2h2l1 2 4-2-.5-2 1.5-1.5 2 .5 2-4-2-1z',sun:'M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4',trash:'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',sl:'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6'};
+const ic=n=>n==='stop'?'<svg class="i" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>':'<svg class="i" viewBox="0 0 24 24"><path d="'+IC[n]+'"/></svg>';
+const FL='<svg viewBox="0 0 24 24"><path d="M12 12L12.00 2.50M12.00 6.00L9.70 4.07M12.00 6.00L14.30 4.07M12 12L3.77 7.25M6.80 9.00L3.98 10.03M6.80 9.00L6.28 6.05M12 12L3.77 16.75M6.80 15.00L6.28 17.95M6.80 15.00L3.98 13.97M12 12L12.00 21.50M12.00 18.00L14.30 19.93M12.00 18.00L9.70 19.93M12 12L20.23 16.75M17.20 15.00L20.02 13.97M17.20 15.00L17.72 17.95M12 12L20.23 7.25M17.20 9.00L17.72 6.05M17.20 9.00L20.02 10.03"/></svg>',SP='<div class="sp">'+FL+'</div>';
+document.querySelectorAll('[data-i]').forEach(x=>{if(x.tagName==='svg'){x.setAttribute('viewBox','0 0 24 24');x.innerHTML='<path d="'+IC[x.dataset.i]+'"/>'}else x.innerHTML=ic(x.dataset.i)});
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const inl=s=>esc(s).replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>').replace(/(^|[^*])\*([^*\n]+)\*/g,'$1<i>$2</i>');
+function md(t){let o='';t.split('```').forEach((p,i)=>{
+ if(i%2){const m=p.match(/^([\w+#-]*)\n/),lg=m?m[1]:'',cd=m?p.slice(m[0].length):p;o+='<div class="cb"><div class="ch2"><span>'+esc(lg||'код')+'</span><button data-cp>Копировать</button></div><pre>'+esc(cd.replace(/\n$/,''))+'</pre></div>'}
+ else{let l0=null;const cl=()=>{if(l0){o+='</'+l0+'>';l0=null}};
+  for(const l of p.split('\n')){let m;
+   if(m=l.match(/^\s*[-*•]\s+(.*)/)){if(l0!=='ul'){cl();o+='<ul>';l0='ul'}o+='<li>'+inl(m[1])+'</li>'}
+   else if(m=l.match(/^\s*\d+[.)]\s+(.*)/)){if(l0!=='ol'){cl();o+='<ol>';l0='ol'}o+='<li>'+inl(m[1])+'</li>'}
+   else{cl();if(m=l.match(/^#{1,4}\s+(.*)/))o+='<h4>'+inl(m[1])+'</h4>';else if(l.trim())o+='<p>'+inl(l)+'</p>'}}cl()}});return o}
+let busy=0,ctl=null,rec=null;
+const chat=()=>{let c=S.chats.find(x=>x.id===S.cur);if(!c){c={id:uid(),t:'',m:[],u:Date.now(),mc:S.mode==='max'?1:0};S.chats.unshift(c);S.cur=c.id}return c};
+const scr=f=>{const m=$('ch');if(f||m.scrollHeight-m.scrollTop-m.clientHeight<140)m.scrollTop=m.scrollHeight};
+const cpy=t=>{try{navigator.clipboard.writeText(t)}catch(e){}};
+$('ch').onclick=e=>{const b=e.target.closest('[data-cp]');if(!b)return;cpy(b.closest('.cb').querySelector('pre').textContent);b.textContent='Скопировано';setTimeout(()=>b.textContent='Копировать',1400)};
+function userMsg(t){const b=h('div','u');b.textContent=t;$('ch').append(b)}
+function aiMsg(t,by,last,qr){const a=h('div','a');a.innerHTML=SP+'<div class="w"><div class="bd"></div></div>';const bd=a.querySelector('.bd');
+ if(t==null)bd.innerHTML='<div class="sk"><i></i><i></i><i></i></div>';else{bd.innerHTML=md(t);
+  const ac=h('div','ac'),cb=h('button'),rb=h('button');cb.innerHTML=ic('copy');cb.title='Копировать';cb.onclick=()=>cpy(t);ac.append(cb);
+  if(last){rb.innerHTML=ic('redo');rb.title='Ответить заново';rb.onclick=regen;ac.append(rb)}
+  if(by){const s=h('small');s.textContent=by.split(' (')[0];s.style.margin='0 0 0 6px';ac.append(s)}a.querySelector('.w').append(ac)}
+ if(t!=null&&last&&qr&&qr.length&&S.cfg.qr){const q=h('div','qr');qr.forEach(x=>{const b=h('button');b.textContent=x;b.onclick=()=>{if(busy)return;$('in').value=x;go()};q.append(b)});a.querySelector('.w').append(q)}
+ $('ch').append(a);return bd}
+function note(t,bef){const d=h('div','nt');d.textContent=t;$('ch').insertBefore(d,bef||null);scr()}
+const hello=()=>{const H=new Date().getHours();return H<5?'Доброй ночи!':H<12?'Доброе утро!':H<18?'Добрый день!':'Добрый вечер!'};
+const SG=[['Сыграем: угадай число','🎯'],['Посчитай 15% от 2400','🧮'],['Расскажи интересный факт','🔭'],['Что ты умеешь?','✨'],['Объясни простыми словами, как работает блокчейн','💡'],['Составь план тренировок на неделю','💪'],['Помоги написать вежливое письмо начальнику','✉️'],['Придумай 5 идей подарка для мамы','🎁']];
+function show(){const m=$('ch');m.textContent='';const c=S.chats.find(x=>x.id===S.cur);
+ if((!c||!c.m.length)&&S.mode==='max'){const w=h('div','wl');w.innerHTML='<div class="wm">'+FL+'</div><h1>MaxCode</h1><h2>Режим агента. Что сделать?</h2>';const g=h('div','sg');
+  (window.Android?[['Поставь таймер на 5 минут','⏱️'],['Включи фонарик','🔦'],['Сколько заряда?','🔋'],['Найди ошибку в моём коде','🐞']]:[['Который сейчас час?','🕒'],['Посчитай 15% от 2400','🧮'],['Найди ошибку в моём коде','🐞'],['Сделай HTML-страницу','🌐']]).forEach(s=>{const b=h('button');b.innerHTML=esc(s[0])+'<span>'+s[1]+'</span>';b.onclick=()=>{$('in').value=s[0];fit();upd();$('in').focus()};g.append(b)});w.append(g);m.append(w);return}
+ if(!c||!c.m.length){const w=h('div','wl');w.innerHTML='<div class="wm">'+FL+'</div><h1>'+hello().replace('!',S.cfg.name?', '+esc(S.cfg.name)+'!':'!')+'</h1><h2>Чем могу помочь?</h2>';const g=h('div','sg');
+  SG.forEach(s=>{const b=h('button');b.innerHTML=esc(s[0])+'<span>'+s[1]+'</span>';b.onclick=()=>{$('in').value=s[0];go()};g.append(b)});w.append(g);m.append(w);return}
+ const li=c.m.map(x=>x.role).lastIndexOf('assistant');
+ c.m.forEach((x,i)=>{if(x.hid)return;if(x.role==='note')note(x.content);else if(x.role==='user')userMsg(x.content);else{const t=x.tool?stripTool(x.content):x.content;if(t||!x.tool)aiMsg(t,x.by,i===li,x.qr)}});scr(1)}
+function upd(){const e=busy?null:0;$('sd').innerHTML=ic(busy?'stop':'up');$('sd').classList.toggle('dim',!busy&&!$('in').value.trim())}
+function chip(e){e=e||pick(new Set());$('mc').textContent=e?e.n.split(' (')[0]:'Нет моделей'}
+async function go(){
+ if(busy){ctl.abort();return}
+ const t=$('in').value.trim();if(!t)return;$('in').value='';fit();
+ const c=chat();c._ag=0;c.m.push({role:'user',content:t});if(!c.t)c.t=t.slice(0,40);c.u=Date.now();
+ const mm=t.match(/^(?:запомни|remember)[:\s]+([\s\S]+)/i);
+ if(mm){S.mem=(S.mem?S.mem+'\n':'')+'- '+mm[1].trim();c.m.push({role:'note',content:'🧠 Запомнил'})}
+ save();show();ask(c)}
+function regen(){if(busy)return;const c=S.chats.find(x=>x.id===S.cur);if(!c)return;
+ while(c.m.length&&c.m[c.m.length-1].role!=='user')c.m.pop();if(!c.m.length)return;c._ag=0;save();show();ask(c)}
+async function ask(c){
+ const bub=aiMsg(null),row=bub.closest('.a');scr(1);busy=1;upd();ctl=new AbortController();
+ let latest='',paintTimer=0;
+ const paint=()=>{paintTimer=0;bub.innerHTML=md(latest);scr()};
+ const r=await run(c,{sig:ctl.signal,tok:a=>{latest=a;if(!paintTimer)paintTimer=setTimeout(paint,100)},badge:chip,
+  sw:(a,w,b)=>{const x='⚠ '+a.n.split(' (')[0]+': '+w+' → переключаюсь на '+b.n.split(' (')[0];c.m.push({role:'note',content:x});note(x,row)}});
+ if(paintTimer){clearTimeout(paintTimer);paint()}
+ busy=0;upd();save();show();chip();
+ if(r.ok&&c.mc)return agentStep(c);
+ if(!r.ok&&!r.abort){const u=wait();
+   note('Все модели сейчас недоступны'+(u?' — ближайшая освободится в '+new Date(u).toTimeString().slice(0,5):'')+'. Проверь ключи в «Модели и ключи».')}}
+const fit=()=>{const t=$('in');t.style.height='auto';t.style.height=Math.min(t.scrollHeight,160)+'px'};
+function stat(e){if(!e.k&&!e.nk)return['нет ключа','n'];const c=S.cool[e.id];if(c&&c.until>Date.now())return[c.why+' · до '+new Date(c.until).toTimeString().slice(0,5),'w'];return[e.t==='local'?'офлайн':e.t==='webllm'?'на устройстве':'готов','g']}
+const btn=(t,f)=>{const b=h('button','sm');b.textContent=t;b.onclick=f;return b};
+function mv(i,d){const j=i+d;if(j<0||j>=S.eng.length)return;[S.eng[i],S.eng[j]]=[S.eng[j],S.eng[i]];save();rEng()}
+function inp(v,ph,type,f){const x=h('input');x.type=type;x.value=v;x.placeholder=ph;x.onchange=()=>{f(x.value.trim());save();rEng()};return x}
+function rEng(){const b=$('el'),y=b.scrollTop;b.textContent='';
+ S.eng.forEach((e,i)=>{const d=h('div','ec'),top=h('div','et'),tg=h('input');tg.type='checkbox';tg.checked=!!e.on;tg.onchange=()=>{e.on=tg.checked;save();rEng()};
+  const nm=h('b');nm.textContent=(i+1)+'. '+e.n;const s=stat(e),st=h('span','chip');st.textContent=s[0];st.dataset.k=s[1];
+  top.append(tg,nm,st,btn('↑',()=>mv(i,-1)),btn('↓',()=>mv(i,1)),btn('✕',()=>{S.eng.splice(i,1);save();rEng()}));
+  if(e.t==='local'){const s=h('small');s.textContent='Работает прямо в файле, без интернета и ключей. Это не нейросеть, а набор правил: считает, переводит единицы, знает время, шутит, помнит заметки.';s.style.margin='0';d.append(top,s);b.append(d);return}
+  if(e.t==='webllm'){const s=h('small');s.textContent='Настоящая нейросеть Qwen 2.5 от Alibaba, работает на твоём устройстве: бесплатно, без ключа. Если есть WebGPU (Chrome и Edge на Android, Safari 26+), используется видеокарта; если слабая — сама берётся модель поменьше; если WebGPU нет совсем (например, в Android WebView), включается лёгкая модель на процессоре — медленнее, но работает. Скачивается один раз, потом берётся из кэша.';s.style.margin='0';d.append(top,inp(e.m,'модель','text',v=>{e.m=v;WL=null;delete S.cool[e.id]}),s);b.append(d);return}
+  d.append(top,inp(e.m,'модель','text',v=>{e.m=v;delete S.cool[e.id]}),inp(e.k,'API-ключ','password',v=>{e.k=v;delete S.cool[e.id]}));
+  if(e.b==='https://'||e.c){e.c=1;d.append(inp(e.b,'адрес API (…/v1)','text',v=>{e.b=v.replace(/\/$/,'')}))}
+  b.append(d)});b.scrollTop=y}
+function rChats(){const b=$('cl');b.textContent='';
+ for(const c of S.chats.filter(x=>!!x.mc===(S.mode==='max')).sort((a,z)=>z.u-a.u)){const r=h('div','ch'+(c.id===S.cur?' on':'')),s=h('span'),x=h('button');s.textContent=c.t||'Новый чат';s.onclick=()=>{if(busy)return;S.cur=c.id;save();show();closeAll()};
+  x.innerHTML=ic('trash');x.setAttribute('aria-label','Удалить');x.onclick=()=>{if(busy)return;S.chats=S.chats.filter(y=>y!==c);if(S.cur===c.id)S.cur='';save();rChats();show()};
+  r.append(s,x);b.append(r)}}
+function closeAll(){document.querySelectorAll('.open').forEach(x=>x.classList.remove('open'));$('bk').classList.remove('on');chip()}
+function openS(id){closeAll();$(id).classList.add('open');$('bk').classList.add('on');if(id==='se')rEng();if(id==='dr')rChats();if(id==='sm')$('mt').value=S.mem;if(id==='ss')rSet()}
+function theme(t){const th=t||S.th||(matchMedia('(prefers-color-scheme:light)').matches?'light':'dark');document.documentElement.dataset.th=th;
+ document.querySelector('meta[name=theme-color]').content=th==='light'?'#f6f9ff':'#0a1020'}
+$('th').onclick=()=>{S.th=document.documentElement.dataset.th==='light'?'dark':'light';save();theme()};
+$('bm0').onclick=()=>openS('dr');$('bm').onclick=()=>openS('sm');$('be').onclick=()=>openS('se');$('bs').onclick=()=>openS('ss');$('bg').onclick=()=>openS('ss');$('mc').onclick=()=>openS('se');$('bk').onclick=closeAll;
+document.querySelectorAll('[data-x]').forEach(b=>b.onclick=closeAll);
+const nc=()=>{if(busy)return;S.cur='';save();show();closeAll()};$('bn').onclick=nc;$('nw').onclick=nc;
+const mdPaint=()=>document.querySelectorAll('#md button').forEach(b=>b.classList.toggle('on',b.dataset.m===(S.mode||'chat')));
+document.querySelectorAll('#md button').forEach(b=>b.onclick=()=>{if(busy||b.dataset.m===(S.mode||'chat'))return;S.mode=b.dataset.m;
+ const last=S.chats.filter(x=>!!x.mc===(S.mode==='max')).sort((a,z)=>z.u-a.u)[0];S.cur=last?last.id:'';save();mdPaint();rChats();show()});
+{const cur=S.chats.find(x=>x.id===S.cur);if(cur)S.mode=cur.mc?'max':'chat'}mdPaint();show();
+$('mt').oninput=()=>{S.mem=$('mt').value;save()};
+PRE.forEach((a,i)=>{const o=h('option');o.value=i;o.textContent=a[0];$('pr').append(o)});
+$('ad').onclick=()=>{S.eng.push(mk(PRE[+$('pr').value]));save();rEng()};
+$('rc').onclick=()=>{S.cool={};save();rEng()};
+$('sd').onclick=go;$('in').oninput=()=>{fit();upd()};
+$('in').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&matchMedia('(pointer:fine)').matches&&S.cfg.ent){e.preventDefault();go()}};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SR)$('mi').onclick=()=>{if(rec){rec.stop();return}const r=rec=new SR(),base=$('in').value;r.lang=S.cfg.lang;r.interimResults=true;
+ r.onresult=ev=>{$('in').value=(base+' '+[...ev.results].map(x=>x[0].transcript).join('')).trim();fit();upd()};
+ r.onend=r.onerror=()=>{rec=null;$('mi').classList.remove('on')};$('mi').classList.add('on');try{r.start()}catch(e){rec=null}};
+else if(window.Android&&Android.voice){$('mi').onclick=()=>Android.voice(S.cfg.lang||'ru-RU');
+ window.__voice=t=>{$('in').value=($('in').value+' '+t).trim();fit();upd()}}
+else $('mi').hidden=true;
+function applyCfg(){const r=document.documentElement,c=S.cfg;r.style.setProperty('--fs',c.fs+'px');c.ac?r.style.setProperty('--ac',c.ac):r.style.removeProperty('--ac');document.body.classList.toggle('cmp',!!c.cmp);r.classList.toggle('ny',!!c.ny);window.snowOn&&snowOn(!!c.ny)}
+
+(function(){
+ const g=document.createElement('div');g.id='gl';g.innerHTML='<i></i>'.repeat(16);document.body.append(g);
+ const cv=document.createElement('canvas');cv.id='sn';document.body.append(cv);
+ const x=cv.getContext('2d');let W=0,H=0,F=[],raf=0,on=0,d=1;
+ const rs=()=>{d=Math.min(devicePixelRatio||1,2);W=cv.width=innerWidth*d;H=cv.height=innerHeight*d};
+ const init=()=>{rs();const n=innerWidth<600?55:90;F=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,r:(.8+Math.random()*2.2)*d,v:(.35+Math.random())*d*.75,w:Math.random()*6.28,s:.5+Math.random()}))};
+ const tick=()=>{if(!on)return;x.clearRect(0,0,W,H);x.fillStyle='rgba(255,255,255,.9)';x.shadowColor='rgba(70,130,220,.55)';x.shadowBlur=3*d;
+  for(const f of F){f.y+=f.v;f.w+=.012*f.s;f.x+=Math.sin(f.w)*.5*d;if(f.y>H+5){f.y=-5;f.x=Math.random()*W}if(f.x>W+5)f.x=-5;if(f.x<-5)f.x=W+5;x.beginPath();x.arc(f.x,f.y,f.r,0,6.283);x.fill()}
+  raf=requestAnimationFrame(tick)};
+ addEventListener('resize',()=>{if(on)init()});
+ document.addEventListener('visibilitychange',()=>{if(!on)return;cancelAnimationFrame(raf);if(!document.hidden)raf=requestAnimationFrame(tick)});
+ window.snowOn=v=>{v=!!v&&!(matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches);if(v===!!on)return;on=v?1:0;cancelAnimationFrame(raf);if(on){init();raf=requestAnimationFrame(tick)}else x.clearRect(0,0,W,H)};
+ snowOn(!!S.cfg.ny);
+})();
+
+(function(){
+ const c2=document.createElement('canvas');c2.id='sn2';document.body.append(c2);
+ const x=c2.getContext('2d');let W=0,H=0,d=1,P=[],raf=0;
+ const rm=()=>matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const rs=()=>{d=Math.min(devicePixelRatio||1,2);W=c2.width=innerWidth*d;H=c2.height=innerHeight*d};
+ addEventListener('resize',()=>{if(P.length)rs()});
+ const loop=()=>{x.clearRect(0,0,W,H);x.shadowColor='rgba(70,130,220,.5)';x.shadowBlur=4*d;
+  P=P.filter(p=>{p.vy+=p.g;p.x+=p.vx;p.y+=p.vy;p.vx*=.995;p.a-=.006;if(p.y>H+20||p.a<=0)return false;x.globalAlpha=Math.max(p.a,0);x.fillStyle='#f4f9ff';x.beginPath();x.arc(p.x,p.y,p.r,0,6.283);x.fill();return true});
+  x.globalAlpha=1;if(P.length)raf=requestAnimationFrame(loop);else{raf=0;x.clearRect(0,0,W,H)}};
+ const spawn=r=>{if(rm())return;if(!W)rs();const n=Math.max(8,Math.round(r.width/9));
+  for(let i=0;i<n;i++)P.push({x:(r.left+Math.random()*r.width)*d,y:(r.bottom-4-Math.random()*8)*d,vx:(Math.random()-.5)*1.4*d,vy:Math.random()*.6*d,g:(.1+Math.random()*.14)*d,r:(1.4+Math.random()*3.8)*d,a:1});
+  if(!raf)raf=requestAnimationFrame(loop)};
+ const knock=c=>{if(c._off||!c.isConnected)return;c._off=1;c.classList.remove('grow');c.classList.add('off');spawn(c.getBoundingClientRect());try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}
+  setTimeout(()=>{c.classList.remove('off');c.classList.add('grow');setTimeout(()=>{c.classList.remove('grow');c._off=0},2700)},(rm()?900:4500)+Math.random()*3500)};
+ const path=(c,w,h)=>{const n=Math.max(4,Math.round(w/26));if(c._n!==n){c._n=n;c._r=Array.from({length:n+1},()=>Math.random())}
+  const p=c._r.map((r,i)=>{const t=i/n,e=Math.pow(Math.sin(Math.PI*t),.55);return[t*w,h-(4+r*(h-6))*e]});
+  let s='M'+p[0][0]+','+p[0][1];for(let i=1;i<n;i++)s+=' Q'+p[i][0].toFixed(1)+','+p[i][1].toFixed(1)+' '+((p[i][0]+p[i+1][0])/2).toFixed(1)+','+((p[i][1]+p[i+1][1])/2).toFixed(1);
+  return s+' L'+w+','+h+' L0,'+h+' Z'};
+ const attach=el=>{if(el._cap&&el.contains(el._cap))return;const c=document.createElement('div');c.className='sc2';el.append(c);el._cap=c;
+  const draw=()=>{const w=Math.max(40,el.clientWidth-20),h=16;c.innerHTML='<svg viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none"><path d="'+path(c,w,h)+'" fill="url(#snw)"/></svg>'};
+  draw();if(window.ResizeObserver){let lw=el.clientWidth;new ResizeObserver(()=>{if(el.clientWidth!==lw){lw=el.clientWidth;draw()}}).observe(el)}};
+ const sel='.u,.cm,.sheet';
+ document.querySelectorAll(sel).forEach(attach);
+ new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1){if(n.matches&&n.matches(sel))attach(n);n.querySelectorAll&&n.querySelectorAll(sel).forEach(attach)}}).observe(document.body,{childList:true,subtree:true});
+ let dn=0;const at=e=>{const el=document.elementFromPoint(e.clientX,e.clientY),c=el&&el.closest&&el.closest('.sc2');if(c)knock(c)};
+ document.addEventListener('pointerdown',e=>{dn=1;at(e)});document.addEventListener('pointermove',e=>{if(dn)at(e)});
+ const up=()=>{dn=0};document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);
+ const lg=document.querySelector('.lg');if(lg)lg.addEventListener('click',()=>{if(!document.documentElement.classList.contains('ny'))return;[...document.querySelectorAll('.sc2')].filter(c=>{const r=c.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight}).forEach((c,i)=>setTimeout(()=>knock(c),i*70))});
+})();
+function sRow(a,sub,ctl){const r=h('div','st'),l=h('div');l.innerHTML='<div>'+a+'</div>'+(sub?'<small>'+sub+'</small>':'');r.append(l);if(ctl)r.append(ctl);return r}
+function seg(o,cur,f){const g=h('div','seg');o.forEach(([v,t])=>{const b=h('button',v===cur?'on':'');b.textContent=t;b.onclick=()=>{f(v);save();rSet()};g.append(b)});return g}
+function tog(k){const i=h('input','tg');i.type='checkbox';i.checked=!!S.cfg[k];i.onchange=()=>{S.cfg[k]=i.checked?1:0;save();applyCfg()};return i}
+function exp(){const t=S.chats.map(c=>'# '+(c.t||'Чат')+'\n'+c.m.filter(x=>x.role!=='note').map(x=>(x.role==='user'?'Я: ':'GoType: ')+x.content).join('\n\n')).join('\n\n---\n\n');if(window.Android&&Android.saveText){Android.saveText('gotype-chats.txt',t);return}const a=h('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));a.download='gotype-chats.txt';a.click()}
+function rSet(){const b=$('ssc'),c=S.cfg,y=b.scrollTop;b.textContent='';
+ const sw=h('div');sw.style.cssText='display:flex;gap:8px';['','#a78bfa','#34d399','#fb923c','#f472b6'].forEach(k=>{const x=h('button','sw'+(c.ac===k?' on':''));x.style.background=k||'#8ab4f8';x.setAttribute('aria-label','Цвет');x.onclick=()=>{c.ac=k;save();applyCfg();rSet()};sw.append(x)});
+ const nm=h('input');nm.type='text';nm.value=c.name;nm.placeholder='Как к тебе обращаться';nm.style.width='150px';nm.onchange=()=>{c.name=nm.value.trim();save()};
+ const ta=h('textarea','ta');ta.rows=3;ta.value=c.style;ta.placeholder='Например: отвечай как учитель, с примерами';ta.onchange=()=>{c.style=ta.value.trim();save()};
+ const ac=h('div','row');ac.append(btn('Экспорт чатов',exp),btn('Удалить все чаты',()=>{if(busy||!confirm('Удалить все чаты?'))return;S.chats=[];S.cur='';save();show();closeAll()}));
+ b.append(
+ sRow('Тема','',seg([['','Авто'],['light','Светлая'],['dark','Тёмная']],S.th||'',v=>{S.th=v;theme()})),
+ sRow('Цвет акцента','',sw),
+ sRow('Размер текста','',seg([[14,'S'],[16,'M'],[18,'L'],[20,'XL']],c.fs,v=>{c.fs=v;applyCfg()})),
+ ...(window.Android&&Android.floatState?[sRow('Плавающее окно','Когда выходишь из приложения (например, открыл Godot), GoType остаётся поверх экрана маленьким окном. Нужно разрешение «Поверх других приложений»',(()=>{const st=Android.floatState();return btn(st==='on'?'Выключить':st==='perm'?'Выдать разрешение':'Включить',()=>{Android.toggleFloat();rSet()})})())]:[]),
+ sRow('Новогоднее оформление','Снег, гирлянда и «жидкое стекло». Смахни снег с панелей пальцем или тапни по логотипу — он осыплется и нарастёт снова',tog('ny')),
+ sRow('Компактный вид','Меньше отступов между сообщениями',tog('cmp')),
+ sRow('Твоё имя','Модели и Mini будут обращаться по имени',nm),
+ sRow('Длина ответов','Для подключённых моделей',seg([['s','Кратко'],['','Обычно'],['l','Подробно']],c.len,v=>{c.len=v})),
+ sRow('Подсказки-кнопки','Быстрые ответы под сообщением Mini',tog('qr')),
+ sRow('Enter отправляет','На компьютере; Shift+Enter — новая строка',tog('ent')),
+ sRow('Скорость печати Mini','',seg([[0,'Сразу'],[12,'Обычно'],[30,'Плавно']],c.spd,v=>{c.spd=v})),
+ sRow('Язык голоса','',seg([['ru-RU','RU'],['en-US','EN'],['uk-UA','UA']],c.lang,v=>{c.lang=v})),
+ sRow('Свои инструкции','Добавляются к каждому запросу к моделям'),ta,ac);{const names=Object.keys(S.files||{});if(names.length){const box=h('div','row');box.style.flexWrap='wrap';names.forEach(n=>box.append(btn(n,()=>{const t=S.files[n];if(window.Android&&Android.saveText){Android.saveText(n,t);return}const l=h('a');l.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));l.download=n;l.click()})));b.append(sRow('Файлы MaxCode','Нажми на файл, чтобы сохранить его',box))}}{const f=h('div');f.textContent='Разработано DfuoL333';f.style.cssText='text-align:center;opacity:.6;font-size:13px;padding:16px 0 4px';b.append(f)}b.scrollTop=y}
+
+theme();applyCfg();upd();chip();
+const c0=S.chats.find(x=>x.id===S.cur);if(!c0)S.cur='';show();
+</script></body></html>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.GoType" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/gotype_teal</item>
+        <item name="colorPrimaryDark">@color/gotype_navy</item>
+        <item name="colorAccent">@color/gotype_teal</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:navigationBarColor">@color/gotype_navy</item>
+        <item name="android:statusBarColor">@color/gotype_navy</item>
+    </style>
+</resources>
