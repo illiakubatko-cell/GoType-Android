@@ -859,7 +859,9 @@ function applyCfg(){const r=document.documentElement,c=S.cfg;r.style.setProperty
  const spawn=r=>{if(rm())return;if(!W)rs();const n=Math.max(8,Math.round(r.width/9));
   for(let i=0;i<n;i++)P.push({x:(r.left+Math.random()*r.width)*d,y:(r.bottom-4-Math.random()*8)*d,vx:(Math.random()-.5)*1.4*d,vy:Math.random()*.6*d,g:(.1+Math.random()*.14)*d,r:(1.4+Math.random()*3.8)*d,a:1});
   if(!raf)raf=requestAnimationFrame(loop)};
- const knock=c=>{if(c._off||!c.isConnected)return;c._off=1;c.classList.remove('grow');c.classList.add('off');spawn(c.getBoundingClientRect());try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}
+ let floating=false;
+ window.setFloatingMode=v=>{floating=!!v;document.documentElement.classList.toggle('floating',floating);window.snowOn&&snowOn(!floating&&!!S.cfg.ny);if(floating){P=[];if(raf){cancelAnimationFrame(raf);raf=0}x.clearRect(0,0,W,H)}};
+ const knock=c=>{if(floating||c._off||!c.isConnected)return;c._off=1;c.classList.remove('grow');c.classList.add('off');spawn(c.getBoundingClientRect());try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}
   setTimeout(()=>{c.classList.remove('off');c.classList.add('grow');setTimeout(()=>{c.classList.remove('grow');c._off=0},2700)},(rm()?900:4500)+Math.random()*3500)};
  const path=(c,w,h)=>{const n=Math.max(4,Math.round(w/26));if(c._n!==n){c._n=n;c._r=Array.from({length:n+1},()=>Math.random())}
   const p=c._r.map((r,i)=>{const t=i/n,e=Math.pow(Math.sin(Math.PI*t),.55);return[t*w,h-(4+r*(h-6))*e]});

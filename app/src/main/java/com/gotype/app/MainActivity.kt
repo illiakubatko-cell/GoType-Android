@@ -163,7 +163,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun showFloating() {
         if (panel != null) return
-        web.evaluateJavascript("document.activeElement&&document.activeElement.blur();document.documentElement.classList.add('floating')", null)
+        web.evaluateJavascript("document.activeElement&&document.activeElement.blur();window.setFloatingMode&&setFloatingMode(true)", null)
 
         val lp = WindowManager.LayoutParams(
             minOf(dp(320), resources.displayMetrics.widthPixels - dp(24)),
@@ -242,7 +242,7 @@ class MainActivity : AppCompatActivity() {
         } catch (e: Exception) {
             box.removeView(web)
             root.addView(web, FrameLayout.LayoutParams(-1, -1))
-            web.evaluateJavascript("document.documentElement.classList.remove('floating')", null)
+            web.evaluateJavascript("window.setFloatingMode&&setFloatingMode(false)", null)
         }
     }
 
@@ -254,7 +254,7 @@ class MainActivity : AppCompatActivity() {
         params = null
         web.visibility = View.VISIBLE
         root.addView(web, FrameLayout.LayoutParams(-1, -1))
-        web.evaluateJavascript("document.documentElement.classList.remove('floating')", null)
+        web.evaluateJavascript("window.setFloatingMode&&setFloatingMode(false)", null)
     }
 
     /** Фокус нужен только для ввода текста, иначе окно мешает кнопке «Назад» в других приложениях. */
