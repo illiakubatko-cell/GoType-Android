@@ -318,7 +318,11 @@ class MainActivity : AppCompatActivity() {
         try {
             when (name) {
                 "open_app" -> {
-                    val q = a.optString("name").lowercase()
+                    val q = a.optString("name").trim().lowercase()
+                    if (q.isBlank()) {
+                        reply(id, false, "не указано название приложения")
+                        return
+                    }
                     val main = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
                     val hit = packageManager.queryIntentActivities(main, 0)
                         .firstOrNull { it.loadLabel(packageManager).toString().lowercase().contains(q) }
@@ -403,7 +407,8 @@ class MainActivity : AppCompatActivity() {
                 "battery" -> {
                     val bm = getSystemService(Context.BATTERY_SERVICE) as BatteryManager
                     val pct = bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
-                    reply(id, true, "заряд $pct%")
+                    if (pct !in 0..100) reply(id, false, "уровень заряда недоступен")
+                    else reply(id, true, "заряд $pct%")
                 }
                 else -> reply(id, false, "неизвестный инструмент")
             }

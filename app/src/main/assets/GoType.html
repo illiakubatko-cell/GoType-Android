@@ -302,12 +302,22 @@ function loadWL(m,pr){
  return WL.p;
 }
 async function tjsAI(Q,SP,onTok,sig,pr){
- if(!TJ){TJ=(async()=>{const L=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3/+esm');
+ if(!TJ){TJ=(async()=>{const L=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.4.0/+esm');
+  if(sig.aborted)throw abortEr();
   try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist()}catch(_){}
   L.env.useBrowserCache=true;L.env.useWasmCache=true;
-  const g=await L.pipeline('text-generation','onnx-community/Qwen2.5-0.5B-Instruct',{dtype:'q4',device:'wasm',progress_callback:p=>{if(p.status==='progress'&&p.total>1e6)pr('⏳ Нет WebGPU — скачиваю лёгкую модель для процессора (один раз): '+Math.round(p.progress)+'%')}});
-  return{L,g}})();TJ.catch(()=>{TJ=null})}
- const{L,g}=await TJ;
+  const fetch0=L.env.fetch,loadAbort=new AbortController(),stopLoad=()=>loadAbort.abort();
+  const fetch1=(url,options={})=>fetch0(url,{...options,signal:loadAbort.signal});
+  sig.addEventListener('abort',stopLoad,{once:true});L.env.fetch=fetch1;
+  try{
+   const g=await L.pipeline('text-generation','onnx-community/Qwen2.5-0.5B-Instruct',{dtype:'q4',device:'wasm',progress_callback:p=>{if(p.status==='progress_total'&&p.total>1e6)pr('⏳ Нет WebGPU — скачиваю лёгкую модель для процессора (один раз): '+Math.round(p.progress)+'%')}});
+   if(sig.aborted)throw abortEr();
+   return{L,g}
+  }finally{sig.removeEventListener('abort',stopLoad);if(L.env.fetch===fetch1)L.env.fetch=fetch0}
+ })();TJ.catch(()=>{TJ=null})}
+ let model;try{model=await TJ}catch(er){if(sig.aborted)throw abortEr();throw er}
+ if(sig.aborted)throw abortEr();
+ const{L,g}=model;
  pr('⏳ Думаю… (без видеокарты медленнее)');
  const sc=new L.InterruptableStoppingCriteria();sig.addEventListener('abort',()=>sc.interrupt());
  const st=new L.TextStreamer(g.tokenizer,{skip_prompt:true,skip_special_tokens:true,callback_function:t=>onTok(t)});
