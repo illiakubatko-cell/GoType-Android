@@ -313,7 +313,7 @@ S.eng.forEach(e=>{if(e.t==='webllm'&&(e.m==='gemma-2-2b-it-q4f16_1-MLC'||e.m==='
 [10,11].forEach(p=>{if(!S.eng.some(e=>e.m===PRE[p][3])){const n=mk(PRE[p]),o=S.eng.find(x=>/openrouter/.test(x.b||'')&&x.k),i=S.eng.findIndex(e=>e.t==='webllm');if(o)n.k=o.k;S.eng.splice(i<0?S.eng.length:i,0,n)}});
 if(!S.eng.some(e=>e.t==='webllm')){const i=S.eng.findIndex(e=>e.t==='local');S.eng.splice(i<0?S.eng.length:i,0,mk(PRE[9]))}
 if(!S.eng.some(e=>e.t==='local'))S.eng.push(mk(PRE[8]));
-S.cfg=Object.assign({ag:0,ny:1,fs:16,ac:'',cmp:0,ent:1,spd:12,name:'',style:'',len:'',lang:'ru-RU',qr:1,dev:'auto',gqm:''},S.cfg||{});
+S.cfg=Object.assign({ag:0,ny:1,fs:16,ac:'',cmp:0,ent:1,spd:12,name:'',style:'',len:'',lang:'ru-RU',qr:1,dev:'auto',gqm:'',wctx:4096},S.cfg||{});
 const cfgP=()=>{const c=S.cfg;return(c.name?'\n\nПользователя зовут '+c.name+'.':'')+(c.len==='s'?'\n\nОтвечай кратко, 1–3 предложения.':c.len==='l'?'\n\nОтвечай подробно, с примерами и структурой.':'')+(c.style?'\n\nИнструкции пользователя: '+c.style:'')};
 const ready=e=>e.on&&(e.k||e.nk)&&!(S.cool[e.id]&&S.cool[e.id].until>Date.now());
 const pick=tr=>S.eng.find(e=>ready(e)&&!tr.has(e.id));
@@ -340,15 +340,18 @@ addEventListener('pagehide',()=>wlRun(null));
 const fail=t=>Object.assign(new Error(t),{why:t});
 const wlBad=()=>{try{return JSON.parse(localStorage.getItem('gt_wlbad')||'[]')}catch(_){return[]}};
 const wlMark=m=>{try{const b=wlBad();if(!b.includes(m)){b.push(m);localStorage.setItem('gt_wlbad',JSON.stringify(b))}}catch(_){}};
-if(run_)wlMark(run_);
+/* не помечаем модель сбойной из-за gt_wlrun: Android часто убивает WebView без pagehide */
+const wlLast=()=>{try{return localStorage.getItem('gt_wllast')||''}catch(_){return''}};
+const wlLastSet=m=>{try{m?localStorage.setItem('gt_wllast',m):localStorage.removeItem('gt_wllast')}catch(_){}};
+const wlWin=()=>Math.max(1024,Math.min(8192,+S.cfg.wctx||4096));
 const abortEr=()=>Object.assign(new Error('abort'),{name:'AbortError'});
 function loadWL(m,pr){
- if(!WL||WL.m!==m){
-  WL={m,p:(async()=>{
+ if(!WL||WL.m!==m||WL.win!==wlWin()){
+  WL={m,win:wlWin(),p:(async()=>{
    const lib=await import('https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.79/+esm');
    try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}
    let c=false;try{c=await lib.hasModelInCache(m,wlCfg(lib).appConfig)}catch(_){}
-   return lib.CreateMLCEngine(m,{...wlCfg(lib),initProgressCallback:p=>{const v=Math.max(0,Math.min(100,Math.round((p.progress||0)*100)));const stage=String(p.text||'Загружаю модель и подготавливаю память');pr((c?'⏳ Запуск из кэша':'⏳ Загрузка Qwen')+' · '+v+'%\n'+stage)}} ,{context_window_size:2048});
+   return lib.CreateMLCEngine(m,{...wlCfg(lib),initProgressCallback:p=>{const v=Math.max(0,Math.min(100,Math.round((p.progress||0)*100)));const stage=String(p.text||'Загружаю модель и подготавливаю память');pr((c?'⏳ Запуск из кэша':'⏳ Загрузка Qwen')+' · '+v+'%\n'+stage)}} ,{context_window_size:wlWin()});
   })()};
   WL.p.catch(()=>{if(WL&&WL.m===m)WL=null});
  }
@@ -384,14 +387,17 @@ async function webAI(e,msgs,sys,onTok,sig){
  const who=/gemma/i.test(e.m)?'Gemma, открытая модель Google':/qwen/i.test(e.m)?'Qwen, модель Alibaba Cloud':e.m;
  const SP='Ты — GoType Нейро, ИИ-ассистент в приложении GoType. Ты нейросеть и работаешь на модели '+who+'. У тебя нет возраста и личной жизни, о себе ничего не выдумывай. Ты охотно помогаешь с любыми обычными запросами и не отказываешься без причины. Если просят пересказать длинную книгу, фильм или событие — дай краткий пересказ по главным событиям, даже если не помнишь все детали. Отвечай на языке пользователя.\n'+sys.slice(0,1300);
  const demo=[{role:'user',content:'Перескажи кратко «Ромео и Джульетту»'},{role:'assistant',content:'Действие в Вероне: враждуют семьи Монтекки и Капулетти. Ромео и Джульетта влюбляются и тайно венчаются. Ромео убивает Тибальта и изгнан из города. Чтобы не выходить замуж за другого, Джульетта выпивает снотворное. Ромео думает, что она умерла, и принимает яд. Джульетта просыпается, видит его мёртвым и закалывается. Их гибель примиряет семьи.'}];
- const Q=[...demo,...q];
+ const win=wlWin(),budget=Math.max(1200,Math.round((win-512-450)*2.2));
+ const fit=list=>{let n=0,o=[];for(let i=list.length-1;i>=0;i--){const m=list[i];n+=m.content.length;if(n>budget&&o.length)break;o.unshift(m)}while(o.length&&o[0].role!=='user')o.shift();return o};
+ const build=()=>[...(q.length<=1?demo:[]),...fit(q)];
  let ad=null;try{ad=navigator.gpu&&await navigator.gpu.requestAdapter()}catch(_){}
  let eng=null,um='';
  if(ad){
   const f16=ad.features&&ad.features.has('shader-f16'),bad=wlBad(),fx=m=>f16?m:m.replace('q4f16_1','q4f32_1');
   const small=QWEN['0'],mid=QWEN['1'],main=QWEN['3'],big=QWEN['7'];
-  const androidWebView=/Android/i.test(navigator.userAgent),tier=gpuTier();
-  const pref=IOS?[small]:S.cfg.gqm?[S.cfg.gqm,mid,small]:tier==='7'?[big,e.m,main,mid,small]:tier==='3'?[e.m,main,mid,small]:tier==='1'?[e.m,mid,small]:tier==='0'?[mid,small]:androidWebView?[small]:[e.m,mid,small];
+  const androidWebView=/Android/i.test(navigator.userAgent),tier=gpuTier(),last=wlLast();
+  const base=IOS?[small]:S.cfg.gqm?[S.cfg.gqm,mid,small]:tier==='7'?[big,e.m,main,mid,small]:tier==='3'?[e.m,main,mid,small]:tier==='1'?[e.m,mid,small]:tier==='0'?[mid,small]:androidWebView?[small]:[e.m,mid,small];
+  const pref=last?[last,...base]:base;
   const cand=pref.map(fx).filter((m,i,a)=>a.indexOf(m)===i&&!bad.includes(m));
   for(const m of cand){
    if(sig.aborted)throw abortEr();
@@ -404,10 +410,13 @@ async function webAI(e,msgs,sys,onTok,sig){
  if(!eng){const t=q.slice(-4);while(t.length&&t[0].role!=='user')t.shift();return tjsAI([...demo,...t],SP,onTok,sig,pr)}
  sig.addEventListener('abort',()=>{try{eng.interruptGenerate()}catch(_){}});
  try{
-  wlRun(um);
-  const st=await eng.chat.completions.create({messages:/gemma/i.test(um)?Q.map((m,i)=>i?m:{...m,content:SP+'\n\n'+m.content}):[{role:'system',content:SP},...Q],stream:true,max_tokens:512});
+  wlRun(um);wlLastSet(um);
+  const ask=Q=>eng.chat.completions.create({messages:/gemma/i.test(um)?Q.map((m,i)=>i?m:{...m,content:SP+'\n\n'+m.content}):[{role:'system',content:SP},...Q],stream:true,max_tokens:512});
+  let Q=build(),st;
+  try{st=await ask(Q)}
+  catch(er){if(!sig.aborted&&/context|too long|length|token|exceed/i.test(er.message||'')){Q=fit(q).slice(-2);while(Q.length&&Q[0].role!=='user')Q.shift();st=await ask(Q)}else throw er}
   for await(const c of st){if(sig.aborted)break;const t=c.choices[0]&&c.choices[0].delta&&c.choices[0].delta.content;if(t)onTok(t)}
- }catch(er){if(!sig.aborted&&/device|lost|memory|oom|buffer/i.test(er.message||'')){wlMark(um);WL=null}throw er}
+ }catch(er){if(!sig.aborted&&/device|lost|memory|oom|buffer/i.test(er.message||'')){wlMark(um);wlLastSet('');WL=null}throw er}
  finally{wlRun(null)}
  if(sig.aborted)throw abortEr();
 }
@@ -846,7 +855,7 @@ function rEng(){const b=$('el'),y=b.scrollTop;b.textContent='';
   const nm=h('b');nm.textContent=(i+1)+'. '+e.n;const s=stat(e),st=h('span','chip');st.textContent=s[0];st.dataset.k=s[1];
   top.append(tg,nm,st,btn('↑',()=>mv(i,-1)),btn('↓',()=>mv(i,1)),btn('✕',()=>{S.eng.splice(i,1);save();rEng()}));
   if(e.t==='local'){const s=h('small');s.textContent='Работает прямо в файле, без интернета и ключей. Это не нейросеть, а набор правил: считает, переводит единицы, знает время, шутит, помнит заметки.';s.style.margin='0';d.append(top,s);b.append(d);return}
-  if(e.t==='webllm'){const s=h('small');s.textContent='Настоящая нейросеть Qwen 2.5 от Alibaba, работает на устройстве бесплатно и без ключа. Модель подбирается по устройству из списка в «Настройки → WebGPU и устройства» (3B / 1.5B / 0.5B, на ПК до 7B); при нехватке памяти автоматически пробуется меньшая. Если WebGPU недоступен — лёгкая CPU-версия. Скачивается один раз и берётся из кэша. Подготовка после 100% может продолжаться; приложение показывает текущий этап.';s.style.margin='0';d.append(top,inp(e.m,'модель','text',v=>{e.m=v;WL=null;delete S.cool[e.id]}),s);b.append(d);return}
+  if(e.t==='webllm'){const s=h('small');s.textContent='Настоящая нейросеть Qwen 2.5 от Alibaba, работает на устройстве бесплатно и без ключа. Модель подбирается по устройству из списка в «Настройки → WebGPU и устройства» (3B / 1.5B / 0.5B, на ПК до 7B); при нехватке памяти автоматически пробуется меньшая. Если WebGPU недоступен — лёгкая CPU-версия. Скачивается один раз и берётся из кэша, при перезапуске сначала загружается последняя использованная модель. Размер контекста (2048–8192) меняется в «Настройки → WebGPU и устройства». Подготовка после 100% может продолжаться; приложение показывает текущий этап.';s.style.margin='0';d.append(top,inp(e.m,'модель','text',v=>{e.m=v;WL=null;delete S.cool[e.id]}),s);b.append(d);return}
   d.append(top,inp(e.m,'модель','text',v=>{e.m=v;delete S.cool[e.id]}),inp(e.k,'API-ключ','password',v=>{e.k=v;delete S.cool[e.id]}));
   if(e.b==='https://'||e.c){e.c=1;d.append(inp(e.b,'адрес API (…/v1)','text',v=>{e.b=v.replace(/\/$/,'')}))}
   b.append(d)});b.scrollTop=y}
@@ -933,7 +942,7 @@ function tog(k){const i=h('input','tg');i.type='checkbox';i.checked=!!S.cfg[k];i
 function exp(){const t=S.chats.map(c=>'# '+(c.t||'Чат')+'\n'+c.m.filter(x=>x.role!=='note').map(x=>(x.role==='user'?'Я: ':'GoType: ')+x.content).join('\n\n')).join('\n\n---\n\n');if(window.Android&&Android.saveText){Android.saveText('gotype-chats.txt',t);return}const a=h('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));a.download='gotype-chats.txt';a.click()}
 const gpuModelName=t=>t==='7'?'7B':t==='3'?'3B':t==='1'?'1.5B':'0.5B';
 function gpuBox(){
- const box=h('div','gpu'),sel=h('select'),qsel=h('select'),info=h('div','gpu-i'),list=h('div','gpu-l');
+ const box=h('div','gpu'),sel=h('select'),qsel=h('select'),csel=h('select'),info=h('div','gpu-i'),list=h('div','gpu-l');
  const o0=h('option');o0.value='auto';o0.textContent='Авто · определить устройство';sel.append(o0);
  const gs={};GPU_DEV.forEach(d=>{const g=gs[d[2]]||(gs[d[2]]=document.createElement('optgroup'));g.label='Qwen '+gpuModelName(d[2]);const o=h('option');o.value=d[0];o.textContent=d[0]+' — '+d[1];g.append(o)});
  Object.keys(gs).forEach(k=>sel.append(gs[k]));
@@ -943,10 +952,15 @@ function gpuBox(){
  [['','Модель Qwen: авто по устройству'],[QWEN['7'],'Qwen 2.5 7B (ПК)'],[QWEN['3'],'Qwen 2.5 3B'],[QWEN['1'],'Qwen 2.5 1.5B'],[QWEN['0'],'Qwen 2.5 0.5B']].forEach(([v,t])=>{const o=h('option');o.value=v;o.textContent=t;qsel.append(o)});
  qsel.value=S.cfg.gqm||'';
  qsel.onchange=()=>{S.cfg.gqm=qsel.value;reset();save();rSet()};
+ [[2048,'Контекст: 2048 (короткий)'],[4096,'Контекст: 4096 (рекомендуется)'],[6144,'Контекст: 6144'],[8192,'Контекст: 8192 (нужно больше памяти)']].forEach(([v,t])=>{const o=h('option');o.value=v;o.textContent=t;csel.append(o)});
+ csel.value=String(S.cfg.wctx||4096);
+ csel.onchange=()=>{S.cfg.wctx=+csel.value;WL=null;reset();save();rSet()};
  GPU_DEV.forEach(d=>{const b=h('button','gpu-d'+(gpuSel()===d[0]?' on':''));b.type='button';
   b.innerHTML='<b>'+d[0]+'</b><small>'+d[1]+' · Qwen '+gpuModelName(d[2])+'</small>';
   b.onclick=()=>{S.cfg.dev=d[0];reset();save();rSet()};list.append(b)});
- box.append(sel,qsel,info,list);
+ const clr=btn('Сбросить отметки ошибок модели',()=>{try{localStorage.removeItem('gt_wlbad');localStorage.removeItem('gt_wlrun');localStorage.removeItem('gt_wllast')}catch(_){}S.cool={};WL=null;save();rSet()});
+ clr.style.margin='8px 0 4px';
+ box.append(sel,qsel,csel,info,list,clr);
  gpuAdapter().then(ad=>{if(!box.isConnected)return;const f=ad&&ad.features&&ad.features.has('shader-f16');
   info.textContent='WebGPU: '+(ad?'доступен'+(f?' · shader-f16':' · только f32'):'недоступен')+' · это устройство: '+gpuName()+' · профиль: '+(gpuSel()||'не найден')});
  return box;
@@ -960,7 +974,7 @@ function rSet(){const b=$('ssc'),c=S.cfg,y=b.scrollTop;b.textContent='';
  sRow('Тема','',seg([['','Авто'],['light','Светлая'],['dark','Тёмная']],S.th||'',v=>{S.th=v;theme()})),
  sRow('Цвет акцента','',sw),
  sRow('Размер текста','',seg([[14,'S'],[16,'M'],[18,'L'],[20,'XL']],c.fs,v=>{c.fs=v;applyCfg()})),
- sRow('WebGPU · устройства','Список устройств с поддержкой WebGPU и профиль для более сильной модели Qwen на устройстве'),gpuBox(),
+ sRow('WebGPU · устройства','Список устройств с поддержкой WebGPU, профиль Qwen, размер контекста и быстрый запуск из кэша'),gpuBox(),
  ...(window.Android&&Android.floatState?[sRow('Плавающее окно','Когда выходишь из приложения (например, открыл Godot), GoType остаётся поверх экрана маленьким окном. Нужно разрешение «Поверх других приложений»',(()=>{const st=Android.floatState();return btn(st==='on'?'Выключить':st==='perm'?'Выдать разрешение':'Включить',()=>{Android.toggleFloat();rSet()})})())]:[]),
  sRow('Новогоднее оформление','Снег, гирлянда и «жидкое стекло». Смахни снег с панелей пальцем или тапни по логотипу — он осыплется и нарастёт снова',tog('ny')),
  sRow('Компактный вид','Меньше отступов между сообщениями',tog('cmp')),
