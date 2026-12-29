@@ -1,12 +1,16 @@
-# GoType Android
+# GoType Android — 1.4
 
-Проект Android-приложения GoType. Минимальная версия Android — 8.0 (API 26).
+Проект Android-приложения GoType (версия 1.4). Минимальная версия Android — 8.0 (API 26).
 
 ## Сборка debug APK
 
 Откройте эту папку в Android Studio с установленным JDK 17 и Android SDK Platform 36. Дождитесь Gradle Sync, затем выберите **Build → Build Bundle(s) / APK(s) → Build APK(s)**.
 
 APK появится в `app/build/outputs/apk/debug/app-debug.apk`.
+
+## WebGPU и Qwen на устройстве
+
+В **Настройки → WebGPU · устройства** добавлен список устройств с поддержкой WebGPU и выбор профиля (автоопределение модели через `Android.deviceInfo()` или ручной выбор из списка). В зависимости от устройства и доступного adapter подбирается модель Qwen 2.5: 7B (ПК / Apple Silicon), 3B (флагманские телефоны), 1.5B или 0.5B; при нехватке памяти приложение автоматически переходит к меньшей модели, а при отсутствии WebGPU — к лёгкой CPU-версии. Также можно вручную задать модель Qwen.
 
 ## Библиотеки
 
