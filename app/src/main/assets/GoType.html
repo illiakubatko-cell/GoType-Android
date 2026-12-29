@@ -106,6 +106,12 @@ input.tg:checked{background:var(--ac)}input.tg:checked::after{left:22.5px;backgr
 .sheet input[type=text],.sheet textarea.ta{border:0;outline:0;border-radius:12px;background:var(--bg);color:var(--t);padding:10px 12px;font:inherit;font-size:15px}
 .sheet textarea.ta{width:100%;resize:none;margin:8px 0}
 .bd h4{color:var(--ac)}.u{box-shadow:0 1px 0 var(--ln)}
+.gpu{display:flex;flex-direction:column;gap:8px;padding-top:4px}
+.gpu-i{font-size:13px;line-height:1.4;color:var(--t2)}
+.gpu-l{max-height:230px;overflow:auto;display:flex;flex-direction:column;gap:6px;padding-right:2px}
+.gpu-d{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:1px solid var(--ln);background:var(--bg);border-radius:14px;padding:9px 12px;font:inherit}
+.gpu-d b{font-size:14px}.gpu-d small{margin:0}
+.gpu-d.on{border-color:var(--ac);background:var(--sf2)}
 /*NY*/
 #gl,#sn{display:none}
 .ny{--gl:#ffffff12;--gb:#ffffff38;--gs:#0006}
@@ -261,6 +267,40 @@ document.getElementById('in').addEventListener('blur',()=>{window.Android&&Andro
 const lget=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lset=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const uid=()=>Math.random().toString(36).slice(2,9);
 const PRE=[['Claude','anthropic','https://api.anthropic.com/v1','claude-sonnet-5-6'],['ChatGPT','openai','https://api.openai.com/v1','gpt-6.3-astra'],['Gemini','gemini','https://generativelanguage.googleapis.com/v1beta','gemini-pro-latest'],['DeepSeek','openai','https://api.deepseek.com/v1','deepseek-chat'],['Mistral','openai','https://api.mistral.ai/v1','mistral-large-latest'],['Groq (быстро, есть бесплатный)','openai','https://api.groq.com/openai/v1','openai/gpt-oss-120b'],['OpenRouter (есть бесплатные)','openai','https://openrouter.ai/api/v1','openai/gpt-oss-120b:free'],['Свой OpenAI-совместимый','openai','https://',''],['GoType Mini (офлайн, самодельный)','local','','mini'],['GoType Нейро (Qwen на устройстве)','webllm','','Qwen2.5-3B-Instruct-q4f16_1-MLC'],['Qwen 3.6 27B (OpenRouter, платный)','openai','https://openrouter.ai/api/v1','qwen/qwen3.6-27b'],['Qwen бесплатный (OpenRouter, бесплатный ключ)','openai','https://openrouter.ai/api/v1','qwen/qwen3-30b-a3b:free']];
+/* Устройства с WebGPU (Android Chrome/WebView 121+, iOS 26+ Safari, Chrome/Edge 113+) и рекомендованная модель Qwen на устройстве */
+const QWEN={'7':'Qwen2.5-7B-Instruct-q4f16_1-MLC','3':'Qwen2.5-3B-Instruct-q4f16_1-MLC','1':'Qwen2.5-1.5B-Instruct-q4f16_1-MLC','0':'Qwen2.5-0.5B-Instruct-q4f16_1-MLC'};
+const GPU_DEV=[
+ ['Samsung Galaxy S26 / S26+ / S26 Ultra','Snapdragon 8 Elite Gen 5 · Exynos 2600','3','galaxy s26|sm-s94'],
+ ['Samsung Galaxy S25 / S25+ / S25 Ultra','Snapdragon 8 Elite · Adreno 830','3','galaxy s25|sm-s93'],
+ ['Samsung Galaxy S24 / S24+ / S24 Ultra','Snapdragon 8 Gen 3 · Adreno 750 / Exynos 2400','3','galaxy s24|sm-s92'],
+ ['Samsung Galaxy S23 / S23+ / S23 Ultra','Snapdragon 8 Gen 2 · Adreno 740','1','galaxy s23|sm-s91'],
+ ['Samsung Galaxy Z Fold 7 / Flip 7','Snapdragon 8 Elite · Adreno 830','3','galaxy z fold7|galaxy z flip7|fold 7|flip 7'],
+ ['Samsung Galaxy Z Fold 6 / Flip 6','Snapdragon 8 Gen 3 · Adreno 750','3','galaxy z fold6|galaxy z flip6|fold 6|flip 6'],
+ ['Google Pixel 10 / 10 Pro / 10 Pro XL','Tensor G5 · Mali-G725','3','pixel 10'],
+ ['Google Pixel 9 / 9 Pro / 9 Pro XL','Tensor G4 · Mali-G715','3','pixel 9'],
+ ['Google Pixel 8 / 8 Pro','Tensor G3 · Mali-G715','1','pixel 8'],
+ ['Xiaomi 15 / 15 Ultra / 15 Pro','Snapdragon 8 Elite · Adreno 830','3','xiaomi 15|2412m|2502'],
+ ['Xiaomi 14 / 14 Ultra / 14T Pro','Snapdragon 8 Gen 3 · Dimensity 9300+','3','xiaomi 14|2312'],
+ ['OnePlus 13 / 13 Pro','Snapdragon 8 Elite · Adreno 830','3','oneplus 13|cph26'],
+ ['OnePlus 12','Snapdragon 8 Gen 3 · Adreno 750','3','oneplus 12|cph25'],
+ ['OPPO Find X8 / X8 Pro','Dimensity 9400 · Immortalis-G925','3','find x8'],
+ ['vivo X200 / X200 Pro','Dimensity 9400 · Immortalis-G925','3','vivo x200'],
+ ['ASUS ROG Phone 9 / 9 Pro','Snapdragon 8 Elite · Adreno 830','3','rog phone 9'],
+ ['realme GT 7 Pro / iQOO 13','Snapdragon 8 Elite · Adreno 830','3','gt 7 pro|iqoo 13'],
+ ['Honor Magic 7 / 7 Pro','Snapdragon 8 Elite · Adreno 830','3','magic 7'],
+ ['Nothing Phone (3)','Snapdragon 8s Gen 4 · Adreno 825','1','phone (3)|nothing phone 3'],
+ ['iPhone 17 / 17 Pro / 17 Pro Max','A19 / A19 Pro · Safari 26+','3','iphone 17'],
+ ['iPhone 16 / 16 Pro / 16 Pro Max','A18 / A18 Pro · Safari 26+','3','iphone 16'],
+ ['iPhone 15 / 15 Pro / 15 Pro Max','A16 / A17 Pro · Safari 26+','1','iphone 15'],
+ ['iPad Pro / iPad Air (Apple Silicon)','M2 / M3 / M4 · iPadOS 26+ Safari','7','ipad'],
+ ['Windows / Linux ПК','RTX / Radeon RX / Intel Arc · Chrome, Edge','7','windows|win32|linux|x11'],
+ ['Mac на Apple Silicon','M1 / M2 / M3 / M4 · Chrome, Safari 26+','7','macintosh|macintel']
+];
+const gpuName=()=>{try{return window.Android&&Android.deviceInfo?Android.deviceInfo():(navigator.userAgent||'')}catch(_){return navigator.userAgent||''}};
+const gpuDetect=()=>{const s=gpuName().toLowerCase(),mob=/android|iphone|ipad|ipod/.test(s);return GPU_DEV.find(d=>!(mob&&/windows|win32|linux|x11|macintosh|macintel/.test(d[3]))&&new RegExp(d[3],'i').test(s))||null};
+const gpuSel=()=>{const p=S.cfg&&S.cfg.dev;return p&&p!=='auto'?p:(gpuDetect()?gpuDetect()[0]:'')};
+const gpuTier=()=>{const d=GPU_DEV.find(x=>x[0]===gpuSel());return d?d[2]:-1};
+const gpuAdapter=async()=>{try{return navigator.gpu&&await navigator.gpu.requestAdapter()}catch(_){return null}};
 const mk=a=>({id:uid(),n:a[0],t:a[1],b:a[2],m:a[3],k:'',on:true,...(a[1]==='local'||a[1]==='webllm'?{nk:1}:{})});
 const S={eng:[],chats:[],cur:'',mem:'',cool:{},th:''};
 const save=()=>lset('gt',JSON.stringify(S));
@@ -273,7 +313,7 @@ S.eng.forEach(e=>{if(e.t==='webllm'&&(e.m==='gemma-2-2b-it-q4f16_1-MLC'||e.m==='
 [10,11].forEach(p=>{if(!S.eng.some(e=>e.m===PRE[p][3])){const n=mk(PRE[p]),o=S.eng.find(x=>/openrouter/.test(x.b||'')&&x.k),i=S.eng.findIndex(e=>e.t==='webllm');if(o)n.k=o.k;S.eng.splice(i<0?S.eng.length:i,0,n)}});
 if(!S.eng.some(e=>e.t==='webllm')){const i=S.eng.findIndex(e=>e.t==='local');S.eng.splice(i<0?S.eng.length:i,0,mk(PRE[9]))}
 if(!S.eng.some(e=>e.t==='local'))S.eng.push(mk(PRE[8]));
-S.cfg=Object.assign({ag:0,ny:1,fs:16,ac:'',cmp:0,ent:1,spd:12,name:'',style:'',len:'',lang:'ru-RU',qr:1},S.cfg||{});
+S.cfg=Object.assign({ag:0,ny:1,fs:16,ac:'',cmp:0,ent:1,spd:12,name:'',style:'',len:'',lang:'ru-RU',qr:1,dev:'auto',gqm:''},S.cfg||{});
 const cfgP=()=>{const c=S.cfg;return(c.name?'\n\nПользователя зовут '+c.name+'.':'')+(c.len==='s'?'\n\nОтвечай кратко, 1–3 предложения.':c.len==='l'?'\n\nОтвечай подробно, с примерами и структурой.':'')+(c.style?'\n\nИнструкции пользователя: '+c.style:'')};
 const ready=e=>e.on&&(e.k||e.nk)&&!(S.cool[e.id]&&S.cool[e.id].until>Date.now());
 const pick=tr=>S.eng.find(e=>ready(e)&&!tr.has(e.id));
@@ -349,9 +389,10 @@ async function webAI(e,msgs,sys,onTok,sig){
  let eng=null,um='';
  if(ad){
   const f16=ad.features&&ad.features.has('shader-f16'),bad=wlBad(),fx=m=>f16?m:m.replace('q4f16_1','q4f32_1');
-  const small='Qwen2.5-0.5B-Instruct-q4f16_1-MLC';
-  const androidWebView=/Android/i.test(navigator.userAgent);
-  const cand=(IOS?[small]:androidWebView?[small]:[e.m,'Qwen2.5-1.5B-Instruct-q4f16_1-MLC',small]).map(fx).filter((m,i,a)=>a.indexOf(m)===i&&!bad.includes(m));
+  const small=QWEN['0'],mid=QWEN['1'],main=QWEN['3'],big=QWEN['7'];
+  const androidWebView=/Android/i.test(navigator.userAgent),tier=gpuTier();
+  const pref=IOS?[small]:S.cfg.gqm?[S.cfg.gqm,mid,small]:tier==='7'?[big,e.m,main,mid,small]:tier==='3'?[e.m,main,mid,small]:tier==='1'?[e.m,mid,small]:tier==='0'?[mid,small]:androidWebView?[small]:[e.m,mid,small];
+  const cand=pref.map(fx).filter((m,i,a)=>a.indexOf(m)===i&&!bad.includes(m));
   for(const m of cand){
    if(sig.aborted)throw abortEr();
    try{wlRun(m);eng=await loadWL(m,pr);um=m;break}
@@ -805,7 +846,7 @@ function rEng(){const b=$('el'),y=b.scrollTop;b.textContent='';
   const nm=h('b');nm.textContent=(i+1)+'. '+e.n;const s=stat(e),st=h('span','chip');st.textContent=s[0];st.dataset.k=s[1];
   top.append(tg,nm,st,btn('↑',()=>mv(i,-1)),btn('↓',()=>mv(i,1)),btn('✕',()=>{S.eng.splice(i,1);save();rEng()}));
   if(e.t==='local'){const s=h('small');s.textContent='Работает прямо в файле, без интернета и ключей. Это не нейросеть, а набор правил: считает, переводит единицы, знает время, шутит, помнит заметки.';s.style.margin='0';d.append(top,s);b.append(d);return}
-  if(e.t==='webllm'){const s=h('small');s.textContent='Настоящая нейросеть Qwen 2.5 от Alibaba, работает на устройстве бесплатно и без ключа. В Android WebView для снижения нагрузки выбирается компактная версия 0.5B, а если WebGPU недоступен — лёгкая CPU-версия. На других платформах сначала пробуется выбранная модель, затем уменьшенные варианты. Скачивается один раз и берётся из кэша. Подготовка после 100% может продолжаться; приложение показывает текущий этап.';s.style.margin='0';d.append(top,inp(e.m,'модель','text',v=>{e.m=v;WL=null;delete S.cool[e.id]}),s);b.append(d);return}
+  if(e.t==='webllm'){const s=h('small');s.textContent='Настоящая нейросеть Qwen 2.5 от Alibaba, работает на устройстве бесплатно и без ключа. Модель подбирается по устройству из списка в «Настройки → WebGPU и устройства» (3B / 1.5B / 0.5B, на ПК до 7B); при нехватке памяти автоматически пробуется меньшая. Если WebGPU недоступен — лёгкая CPU-версия. Скачивается один раз и берётся из кэша. Подготовка после 100% может продолжаться; приложение показывает текущий этап.';s.style.margin='0';d.append(top,inp(e.m,'модель','text',v=>{e.m=v;WL=null;delete S.cool[e.id]}),s);b.append(d);return}
   d.append(top,inp(e.m,'модель','text',v=>{e.m=v;delete S.cool[e.id]}),inp(e.k,'API-ключ','password',v=>{e.k=v;delete S.cool[e.id]}));
   if(e.b==='https://'||e.c){e.c=1;d.append(inp(e.b,'адрес API (…/v1)','text',v=>{e.b=v.replace(/\/$/,'')}))}
   b.append(d)});b.scrollTop=y}
@@ -890,6 +931,26 @@ function sRow(a,sub,ctl){const r=h('div','st'),l=h('div');l.innerHTML='<div>'+a+
 function seg(o,cur,f){const g=h('div','seg');o.forEach(([v,t])=>{const b=h('button',v===cur?'on':'');b.textContent=t;b.onclick=()=>{f(v);save();rSet()};g.append(b)});return g}
 function tog(k){const i=h('input','tg');i.type='checkbox';i.checked=!!S.cfg[k];i.onchange=()=>{S.cfg[k]=i.checked?1:0;save();applyCfg()};return i}
 function exp(){const t=S.chats.map(c=>'# '+(c.t||'Чат')+'\n'+c.m.filter(x=>x.role!=='note').map(x=>(x.role==='user'?'Я: ':'GoType: ')+x.content).join('\n\n')).join('\n\n---\n\n');if(window.Android&&Android.saveText){Android.saveText('gotype-chats.txt',t);return}const a=h('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));a.download='gotype-chats.txt';a.click()}
+const gpuModelName=t=>t==='7'?'7B':t==='3'?'3B':t==='1'?'1.5B':'0.5B';
+function gpuBox(){
+ const box=h('div','gpu'),sel=h('select'),qsel=h('select'),info=h('div','gpu-i'),list=h('div','gpu-l');
+ const o0=h('option');o0.value='auto';o0.textContent='Авто · определить устройство';sel.append(o0);
+ const gs={};GPU_DEV.forEach(d=>{const g=gs[d[2]]||(gs[d[2]]=document.createElement('optgroup'));g.label='Qwen '+gpuModelName(d[2]);const o=h('option');o.value=d[0];o.textContent=d[0]+' — '+d[1];g.append(o)});
+ Object.keys(gs).forEach(k=>sel.append(gs[k]));
+ sel.value=S.cfg.dev||'auto';
+ const reset=()=>{const e=S.eng.find(x=>x.t==='webllm');if(e)delete S.cool[e.id]};
+ sel.onchange=()=>{S.cfg.dev=sel.value;reset();save();rSet()};
+ [['','Модель Qwen: авто по устройству'],[QWEN['7'],'Qwen 2.5 7B (ПК)'],[QWEN['3'],'Qwen 2.5 3B'],[QWEN['1'],'Qwen 2.5 1.5B'],[QWEN['0'],'Qwen 2.5 0.5B']].forEach(([v,t])=>{const o=h('option');o.value=v;o.textContent=t;qsel.append(o)});
+ qsel.value=S.cfg.gqm||'';
+ qsel.onchange=()=>{S.cfg.gqm=qsel.value;reset();save();rSet()};
+ GPU_DEV.forEach(d=>{const b=h('button','gpu-d'+(gpuSel()===d[0]?' on':''));b.type='button';
+  b.innerHTML='<b>'+d[0]+'</b><small>'+d[1]+' · Qwen '+gpuModelName(d[2])+'</small>';
+  b.onclick=()=>{S.cfg.dev=d[0];reset();save();rSet()};list.append(b)});
+ box.append(sel,qsel,info,list);
+ gpuAdapter().then(ad=>{if(!box.isConnected)return;const f=ad&&ad.features&&ad.features.has('shader-f16');
+  info.textContent='WebGPU: '+(ad?'доступен'+(f?' · shader-f16':' · только f32'):'недоступен')+' · это устройство: '+gpuName()+' · профиль: '+(gpuSel()||'не найден')});
+ return box;
+}
 function rSet(){const b=$('ssc'),c=S.cfg,y=b.scrollTop;b.textContent='';
  const sw=h('div');sw.style.cssText='display:flex;gap:8px';['','#a78bfa','#34d399','#fb923c','#f472b6'].forEach(k=>{const x=h('button','sw'+(c.ac===k?' on':''));x.style.background=k||'#8ab4f8';x.setAttribute('aria-label','Цвет');x.onclick=()=>{c.ac=k;save();applyCfg();rSet()};sw.append(x)});
  const nm=h('input');nm.type='text';nm.value=c.name;nm.placeholder='Как к тебе обращаться';nm.style.width='150px';nm.onchange=()=>{c.name=nm.value.trim();save()};
@@ -899,6 +960,7 @@ function rSet(){const b=$('ssc'),c=S.cfg,y=b.scrollTop;b.textContent='';
  sRow('Тема','',seg([['','Авто'],['light','Светлая'],['dark','Тёмная']],S.th||'',v=>{S.th=v;theme()})),
  sRow('Цвет акцента','',sw),
  sRow('Размер текста','',seg([[14,'S'],[16,'M'],[18,'L'],[20,'XL']],c.fs,v=>{c.fs=v;applyCfg()})),
+ sRow('WebGPU · устройства','Список устройств с поддержкой WebGPU и профиль для более сильной модели Qwen на устройстве'),gpuBox(),
  ...(window.Android&&Android.floatState?[sRow('Плавающее окно','Когда выходишь из приложения (например, открыл Godot), GoType остаётся поверх экрана маленьким окном. Нужно разрешение «Поверх других приложений»',(()=>{const st=Android.floatState();return btn(st==='on'?'Выключить':st==='perm'?'Выдать разрешение':'Включить',()=>{Android.toggleFloat();rSet()})})())]:[]),
  sRow('Новогоднее оформление','Снег, гирлянда и «жидкое стекло». Смахни снег с панелей пальцем или тапни по логотипу — он осыплется и нарастёт снова',tog('ny')),
  sRow('Компактный вид','Меньше отступов между сообщениями',tog('cmp')),
