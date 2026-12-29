@@ -14,6 +14,7 @@ import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
 import android.net.Uri
 import android.os.BatteryManager
+import android.os.Build
 import android.os.Bundle
 import android.graphics.Color
 import android.graphics.PixelFormat
@@ -589,9 +590,12 @@ class MainActivity : AppCompatActivity() {
             val needPermission = !Settings.canDrawOverlays(this@MainActivity)
             // Если уже включено, но нет разрешения, только открываем настройки
             val enable = if (floatOn() && needPermission) true else !floatOn()
-            prefs.edit().putBoolean("float", enable).commit()
+            prefs.edit().putBoolean("float", enable).apply()
             if (enable && needPermission) runOnUiThread { askOverlayPermission() }
         }
+
+        @JavascriptInterface
+        fun deviceInfo(): String = "${Build.MANUFACTURER} ${Build.MODEL}"
 
         @JavascriptInterface
         fun focus(on: Boolean) {
