@@ -2,6 +2,10 @@
 
 **GoType** — Android-приложение с чатом ИИ, собственной локальной моделью **GoType-Rabbit** и агентом **MaxCode** для работы с кодом и файлами проекта.
 
+> 🌐 **[Открыть интерактивную страницу с полной инструкцией по всем моделям →](https://illiakubatko-cell.github.io/GoType-Android/)** — карта моделей, подбор размера GoType-Rabbit по устройству, таблица API-ключей, MaxCode и FAQ.
+>
+> 📦 **[Скачать GoType-1.4.apk](https://github.com/illiakubatko-cell/GoType-Android/releases/download/v1.4/GoType-1.4.apk)** · [Релиз v1.4](https://github.com/illiakubatko-cell/GoType-Android/releases/tag/v1.4)
+
 | | |
 |---|---|
 | Версия | **1.4** (`versionCode 14`) |
