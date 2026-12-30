@@ -191,7 +191,7 @@ html.floating #bk{backdrop-filter:none!important;-webkit-backdrop-filter:none!im
 <div class="ml"><button id="bm"><svg class="i" data-i="brain"></svg>Память</button><button id="bs"><svg class="i" data-i="sl"></svg>Настройки</button><button id="be"><svg class="i" data-i="gear"></svg>Модели и ключи</button><button id="th"><svg class="i" data-i="sun"></svg>Тема: светлая / тёмная</button></div></aside>
 <div class="sheet" id="sm"><h3>Память<button class="ib" data-x data-i="x"></button></h3><small>Эти заметки видит любая модель в любом чате. Напиши в чате «запомни …» — добавлю сам.</small><textarea id="mt"></textarea></div>
 <div class="sheet" id="se"><h3>Модели по порядку<button class="ib" data-x data-i="x"></button></h3>
-<small>Сверху — самая сильная. Когда у модели кончились токены или лимиты, GoType сам берёт следующую и передаёт ей историю и память. GoType Нейро работает на устройстве без ключа и подхватывает диалог, когда онлайн-модели недоступны. Ключи хранятся только на этом устройстве.</small>
+<small>Сверху — самая сильная. Когда у модели кончились токены или лимиты, GoType сам берёт следующую и передаёт ей историю и память. GoType-Rabbit — собственная ИИ на твоём телефоне: работает без ключа и подхватывает диалог, когда онлайн-модели недоступны. Ключи хранятся только на этом устройстве.</small>
 <div class="sc" id="el"></div>
 <div class="row"><select id="pr"></select><button class="pri" id="ad" style="flex:0 0 100px">Добавить</button></div>
 <div class="row"><button class="sm" id="rc">Сбросить статусы лимитов</button></div></div>
@@ -266,9 +266,9 @@ document.getElementById('in').addEventListener('blur',()=>{window.Android&&Andro
 //</agent>
 const lget=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lset=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const uid=()=>Math.random().toString(36).slice(2,9);
-const PRE=[['Claude','anthropic','https://api.anthropic.com/v1','claude-sonnet-5-6'],['ChatGPT','openai','https://api.openai.com/v1','gpt-6.3-astra'],['Gemini','gemini','https://generativelanguage.googleapis.com/v1beta','gemini-pro-latest'],['DeepSeek','openai','https://api.deepseek.com/v1','deepseek-chat'],['Mistral','openai','https://api.mistral.ai/v1','mistral-large-latest'],['Groq (быстро, есть бесплатный)','openai','https://api.groq.com/openai/v1','openai/gpt-oss-120b'],['OpenRouter (есть бесплатные)','openai','https://openrouter.ai/api/v1','openai/gpt-oss-120b:free'],['Свой OpenAI-совместимый','openai','https://',''],['GoType Mini (офлайн, самодельный)','local','','mini'],['GoType Нейро (Qwen на устройстве)','webllm','','Qwen2.5-3B-Instruct-q4f16_1-MLC'],['Qwen 3.6 27B (OpenRouter, платный)','openai','https://openrouter.ai/api/v1','qwen/qwen3.6-27b'],['Qwen бесплатный (OpenRouter, бесплатный ключ)','openai','https://openrouter.ai/api/v1','qwen/qwen3-30b-a3b:free']];
-/* Устройства с WebGPU (Android Chrome/WebView 121+, iOS 26+ Safari, Chrome/Edge 113+) и рекомендованная модель Qwen на устройстве */
-const QWEN={'7':'Qwen2.5-7B-Instruct-q4f16_1-MLC','3':'Qwen2.5-3B-Instruct-q4f16_1-MLC','1':'Qwen2.5-1.5B-Instruct-q4f16_1-MLC','0':'Qwen2.5-0.5B-Instruct-q4f16_1-MLC'};
+const PRE=[['Claude','anthropic','https://api.anthropic.com/v1','claude-sonnet-5-6'],['ChatGPT','openai','https://api.openai.com/v1','gpt-6.3-astra'],['Gemini','gemini','https://generativelanguage.googleapis.com/v1beta','gemini-pro-latest'],['DeepSeek','openai','https://api.deepseek.com/v1','deepseek-chat'],['Mistral','openai','https://api.mistral.ai/v1','mistral-large-latest'],['Groq (быстро, есть бесплатный)','openai','https://api.groq.com/openai/v1','openai/gpt-oss-120b'],['OpenRouter (есть бесплатные)','openai','https://openrouter.ai/api/v1','openai/gpt-oss-120b:free'],['Свой OpenAI-совместимый','openai','https://',''],['GoType Mini (офлайн, самодельный)','local','','mini'],['GoType-Rabbit (собственная ИИ на твоём телефоне)','webllm','','Qwen2.5-3B-Instruct-q4f16_1-MLC']];
+/* Устройства с WebGPU (Android Chrome/WebView 121+, iOS 26+ Safari, Chrome/Edge 113+) и рекомендованный профиль GoType-Rabbit */
+const RABBIT={'7':'Qwen2.5-7B-Instruct-q4f16_1-MLC','3':'Qwen2.5-3B-Instruct-q4f16_1-MLC','1':'Qwen2.5-1.5B-Instruct-q4f16_1-MLC','0':'Qwen2.5-0.5B-Instruct-q4f16_1-MLC'};
 const GPU_DEV=[
  ['Samsung Galaxy S26 / S26+ / S26 Ultra','Snapdragon 8 Elite Gen 5 · Exynos 2600','3','galaxy s26|sm-s94'],
  ['Samsung Galaxy S25 / S25+ / S25 Ultra','Snapdragon 8 Elite · Adreno 830','3','galaxy s25|sm-s93'],
@@ -306,11 +306,11 @@ const S={eng:[],chats:[],cur:'',mem:'',cool:{},th:''};
 const save=()=>lset('gt',JSON.stringify(S));
 try{const o=JSON.parse(lget('gt')||'null');if(o&&typeof o==='object')Object.assign(S,o)}catch(e){}
 if(!Array.isArray(S.eng)||!S.eng.length)S.eng=PRE.slice(0,7).map(mk);
-S.eng=S.eng.filter(e=>!e.alt);
+S.eng=S.eng.filter(e=>!e.alt&&!(e.t==='openai'&&/^qwen\//i.test(e.m||''))&&!/^Qwen/i.test(e.n||''));
 const MG={'claude-sonnet-5-5':'claude-sonnet-5-6','claude-sonnet-4-5':'claude-sonnet-5-6','claude-sonnet-4-6':'claude-sonnet-5-6','gpt-5':'gpt-6.3-astra','gemini-2.5-pro':'gemini-pro-latest','llama-3.3-70b-versatile':'openai/gpt-oss-120b','meta-llama/llama-3.3-70b-instruct:free':'openai/gpt-oss-120b:free'};
 S.eng.forEach(e=>{if(MG[e.m])e.m=MG[e.m]});
-S.eng.forEach(e=>{if(e.t==='webllm'&&(e.m==='gemma-2-2b-it-q4f16_1-MLC'||e.m==='Qwen2.5-1.5B-Instruct-q4f16_1-MLC')){e.m=PRE[9][3];e.n=PRE[9][0]}});
-[10,11].forEach(p=>{if(!S.eng.some(e=>e.m===PRE[p][3])){const n=mk(PRE[p]),o=S.eng.find(x=>/openrouter/.test(x.b||'')&&x.k),i=S.eng.findIndex(e=>e.t==='webllm');if(o)n.k=o.k;S.eng.splice(i<0?S.eng.length:i,0,n)}});
+S.eng.forEach(e=>{if(e.t==='webllm'&&(e.m==='gemma-2-2b-it-q4f16_1-MLC'||e.m==='Qwen2.5-1.5B-Instruct-q4f16_1-MLC'||/Qwen/i.test(e.n||''))){e.m=PRE[9][3];e.n=PRE[9][0]}});
+S.eng.forEach(e=>{if(e.t==='webllm'&&/Нейро|Rabbit/i.test(e.n||''))e.n=PRE[9][0]});
 if(!S.eng.some(e=>e.t==='webllm')){const i=S.eng.findIndex(e=>e.t==='local');S.eng.splice(i<0?S.eng.length:i,0,mk(PRE[9]))}
 if(!S.eng.some(e=>e.t==='local'))S.eng.push(mk(PRE[8]));
 S.cfg=Object.assign({ag:0,ny:1,fs:16,ac:'',cmp:0,ent:1,spd:12,name:'',style:'',len:'',lang:'ru-RU',qr:1,dev:'auto',gqm:'',wctx:4096},S.cfg||{});
@@ -351,7 +351,7 @@ function loadWL(m,pr){
    const lib=await import('https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.79/+esm');
    try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}
    let c=false;try{c=await lib.hasModelInCache(m,wlCfg(lib).appConfig)}catch(_){}
-   return lib.CreateMLCEngine(m,{...wlCfg(lib),initProgressCallback:p=>{const v=Math.max(0,Math.min(100,Math.round((p.progress||0)*100)));const stage=String(p.text||'Загружаю модель и подготавливаю память');pr((c?'⏳ Запуск из кэша':'⏳ Загрузка Qwen')+' · '+v+'%\n'+stage)}} ,{context_window_size:wlWin()});
+   return lib.CreateMLCEngine(m,{...wlCfg(lib),initProgressCallback:p=>{const v=Math.max(0,Math.min(100,Math.round((p.progress||0)*100)));const stage=String(p.text||'Загружаю модель и подготавливаю память');pr((c?'⏳ Запуск GoType-Rabbit из кэша':'⏳ Загрузка GoType-Rabbit')+' · '+v+'%\n'+stage)}} ,{context_window_size:wlWin()});
   })()};
   WL.p.catch(()=>{if(WL&&WL.m===m)WL=null});
  }
@@ -384,8 +384,7 @@ async function webAI(e,msgs,sys,onTok,sig){
  const pr=t=>{const x=document.querySelector('#ch .a:last-child .bd');if(x)x.textContent=t};
  let n=0;const q=[];for(let i=msgs.length-1;i>=0;i--){n+=msgs[i].content.length;if(n>6000&&q.length)break;q.unshift(msgs[i])}
  while(q.length&&q[0].role!=='user')q.shift();
- const who=/gemma/i.test(e.m)?'Gemma, открытая модель Google':/qwen/i.test(e.m)?'Qwen, модель Alibaba Cloud':e.m;
- const SP='Ты — GoType Нейро, ИИ-ассистент в приложении GoType. Ты нейросеть и работаешь на модели '+who+'. У тебя нет возраста и личной жизни, о себе ничего не выдумывай. Ты охотно помогаешь с любыми обычными запросами и не отказываешься без причины. Если просят пересказать длинную книгу, фильм или событие — дай краткий пересказ по главным событиям, даже если не помнишь все детали. Отвечай на языке пользователя.\n'+sys.slice(0,1300);
+ const SP='Ты — GoType-Rabbit, собственная ИИ-помощница GoType на твоём телефоне. Ты работаешь прямо на устройстве, а не в облаке. У тебя нет возраста и личной жизни, о себе ничего не выдумывай. Ты охотно помогаешь с любыми обычными запросами и не отказываешься без причины. Если просят пересказать длинную книгу, фильм или событие — дай краткий пересказ по главным событиям, даже если не помнишь все детали. Отвечай на языке пользователя.\n'+sys.slice(0,1300);
  const demo=[{role:'user',content:'Перескажи кратко «Ромео и Джульетту»'},{role:'assistant',content:'Действие в Вероне: враждуют семьи Монтекки и Капулетти. Ромео и Джульетта влюбляются и тайно венчаются. Ромео убивает Тибальта и изгнан из города. Чтобы не выходить замуж за другого, Джульетта выпивает снотворное. Ромео думает, что она умерла, и принимает яд. Джульетта просыпается, видит его мёртвым и закалывается. Их гибель примиряет семьи.'}];
  const win=wlWin(),budget=Math.max(1200,Math.round((win-512-450)*2.2));
  const fit=list=>{let n=0,o=[];for(let i=list.length-1;i>=0;i--){const m=list[i];n+=m.content.length;if(n>budget&&o.length)break;o.unshift(m)}while(o.length&&o[0].role!=='user')o.shift();return o};
@@ -394,7 +393,7 @@ async function webAI(e,msgs,sys,onTok,sig){
  let eng=null,um='';
  if(ad){
   const f16=ad.features&&ad.features.has('shader-f16'),bad=wlBad(),fx=m=>f16?m:m.replace('q4f16_1','q4f32_1');
-  const small=QWEN['0'],mid=QWEN['1'],main=QWEN['3'],big=QWEN['7'];
+  const small=RABBIT['0'],mid=RABBIT['1'],main=RABBIT['3'],big=RABBIT['7'];
   const androidWebView=/Android/i.test(navigator.userAgent),tier=gpuTier(),last=wlLast();
   const base=IOS?[small]:S.cfg.gqm?[S.cfg.gqm,mid,small]:tier==='7'?[big,e.m,main,mid,small]:tier==='3'?[e.m,main,mid,small]:tier==='1'?[e.m,mid,small]:tier==='0'?[mid,small]:androidWebView?[small]:[e.m,mid,small];
   const pref=last?[last,...base]:base;
@@ -855,7 +854,7 @@ function rEng(){const b=$('el'),y=b.scrollTop;b.textContent='';
   const nm=h('b');nm.textContent=(i+1)+'. '+e.n;const s=stat(e),st=h('span','chip');st.textContent=s[0];st.dataset.k=s[1];
   top.append(tg,nm,st,btn('↑',()=>mv(i,-1)),btn('↓',()=>mv(i,1)),btn('✕',()=>{S.eng.splice(i,1);save();rEng()}));
   if(e.t==='local'){const s=h('small');s.textContent='Работает прямо в файле, без интернета и ключей. Это не нейросеть, а набор правил: считает, переводит единицы, знает время, шутит, помнит заметки.';s.style.margin='0';d.append(top,s);b.append(d);return}
-  if(e.t==='webllm'){const s=h('small');s.textContent='Настоящая нейросеть Qwen 2.5 от Alibaba, работает на устройстве бесплатно и без ключа. Модель подбирается по устройству из списка в «Настройки → WebGPU и устройства» (3B / 1.5B / 0.5B, на ПК до 7B); при нехватке памяти автоматически пробуется меньшая. Если WebGPU недоступен — лёгкая CPU-версия. Скачивается один раз и берётся из кэша, при перезапуске сначала загружается последняя использованная модель. Размер контекста (2048–8192) меняется в «Настройки → WebGPU и устройства». Подготовка после 100% может продолжаться; приложение показывает текущий этап.';s.style.margin='0';d.append(top,inp(e.m,'модель','text',v=>{e.m=v;WL=null;delete S.cool[e.id]}),s);b.append(d);return}
+  if(e.t==='webllm'){const s=h('small');s.textContent='GoType-Rabbit — собственная ИИ на твоём телефоне: работает прямо на устройстве бесплатно и без ключа. Модель подбирается по устройству из списка в «Настройки → WebGPU и устройства» (3B / 1.5B / 0.5B, на ПК до 7B); при нехватке памяти автоматически пробуется меньшая. Если WebGPU недоступен — лёгкая CPU-версия. Скачивается один раз и берётся из кэша, при перезапуске сначала загружается последняя использованная модель. Размер контекста (2048–8192) меняется в «Настройки → WebGPU и устройства». Подготовка после 100% может продолжаться; приложение показывает текущий этап.';s.style.margin='0';d.append(top,inp(e.m,'модель','text',v=>{e.m=v;WL=null;delete S.cool[e.id]}),s);b.append(d);return}
   d.append(top,inp(e.m,'модель','text',v=>{e.m=v;delete S.cool[e.id]}),inp(e.k,'API-ключ','password',v=>{e.k=v;delete S.cool[e.id]}));
   if(e.b==='https://'||e.c){e.c=1;d.append(inp(e.b,'адрес API (…/v1)','text',v=>{e.b=v.replace(/\/$/,'')}))}
   b.append(d)});b.scrollTop=y}
@@ -944,19 +943,19 @@ const gpuModelName=t=>t==='7'?'7B':t==='3'?'3B':t==='1'?'1.5B':'0.5B';
 function gpuBox(){
  const box=h('div','gpu'),sel=h('select'),qsel=h('select'),csel=h('select'),info=h('div','gpu-i'),list=h('div','gpu-l');
  const o0=h('option');o0.value='auto';o0.textContent='Авто · определить устройство';sel.append(o0);
- const gs={};GPU_DEV.forEach(d=>{const g=gs[d[2]]||(gs[d[2]]=document.createElement('optgroup'));g.label='Qwen '+gpuModelName(d[2]);const o=h('option');o.value=d[0];o.textContent=d[0]+' — '+d[1];g.append(o)});
+ const gs={};GPU_DEV.forEach(d=>{const g=gs[d[2]]||(gs[d[2]]=document.createElement('optgroup'));g.label='GoType-Rabbit '+gpuModelName(d[2]);const o=h('option');o.value=d[0];o.textContent=d[0]+' — '+d[1];g.append(o)});
  Object.keys(gs).forEach(k=>sel.append(gs[k]));
  sel.value=S.cfg.dev||'auto';
  const reset=()=>{const e=S.eng.find(x=>x.t==='webllm');if(e)delete S.cool[e.id]};
  sel.onchange=()=>{S.cfg.dev=sel.value;reset();save();rSet()};
- [['','Модель Qwen: авто по устройству'],[QWEN['7'],'Qwen 2.5 7B (ПК)'],[QWEN['3'],'Qwen 2.5 3B'],[QWEN['1'],'Qwen 2.5 1.5B'],[QWEN['0'],'Qwen 2.5 0.5B']].forEach(([v,t])=>{const o=h('option');o.value=v;o.textContent=t;qsel.append(o)});
+ [['','GoType-Rabbit: авто по устройству'],[RABBIT['7'],'GoType-Rabbit 7B (ПК)'],[RABBIT['3'],'GoType-Rabbit 3B'],[RABBIT['1'],'GoType-Rabbit 1.5B'],[RABBIT['0'],'GoType-Rabbit 0.5B']].forEach(([v,t])=>{const o=h('option');o.value=v;o.textContent=t;qsel.append(o)});
  qsel.value=S.cfg.gqm||'';
  qsel.onchange=()=>{S.cfg.gqm=qsel.value;reset();save();rSet()};
  [[2048,'Контекст: 2048 (короткий)'],[4096,'Контекст: 4096 (рекомендуется)'],[6144,'Контекст: 6144'],[8192,'Контекст: 8192 (нужно больше памяти)']].forEach(([v,t])=>{const o=h('option');o.value=v;o.textContent=t;csel.append(o)});
  csel.value=String(S.cfg.wctx||4096);
  csel.onchange=()=>{S.cfg.wctx=+csel.value;WL=null;reset();save();rSet()};
  GPU_DEV.forEach(d=>{const b=h('button','gpu-d'+(gpuSel()===d[0]?' on':''));b.type='button';
-  b.innerHTML='<b>'+d[0]+'</b><small>'+d[1]+' · Qwen '+gpuModelName(d[2])+'</small>';
+  b.innerHTML='<b>'+d[0]+'</b><small>'+d[1]+' · GoType-Rabbit '+gpuModelName(d[2])+'</small>';
   b.onclick=()=>{S.cfg.dev=d[0];reset();save();rSet()};list.append(b)});
  const clr=btn('Сбросить отметки ошибок модели',()=>{try{localStorage.removeItem('gt_wlbad');localStorage.removeItem('gt_wlrun');localStorage.removeItem('gt_wllast')}catch(_){}S.cool={};WL=null;save();rSet()});
  clr.style.margin='8px 0 4px';
@@ -974,7 +973,7 @@ function rSet(){const b=$('ssc'),c=S.cfg,y=b.scrollTop;b.textContent='';
  sRow('Тема','',seg([['','Авто'],['light','Светлая'],['dark','Тёмная']],S.th||'',v=>{S.th=v;theme()})),
  sRow('Цвет акцента','',sw),
  sRow('Размер текста','',seg([[14,'S'],[16,'M'],[18,'L'],[20,'XL']],c.fs,v=>{c.fs=v;applyCfg()})),
- sRow('WebGPU · устройства','Список устройств с поддержкой WebGPU, профиль Qwen, размер контекста и быстрый запуск из кэша'),gpuBox(),
+ sRow('WebGPU · устройства','Устройства с поддержкой WebGPU, профиль GoType-Rabbit (собственная ИИ на твоём телефоне), размер контекста и быстрый запуск из кэша'),gpuBox(),
  ...(window.Android&&Android.floatState?[sRow('Плавающее окно','Когда выходишь из приложения (например, открыл Godot), GoType остаётся поверх экрана маленьким окном. Нужно разрешение «Поверх других приложений»',(()=>{const st=Android.floatState();return btn(st==='on'?'Выключить':st==='perm'?'Выдать разрешение':'Включить',()=>{Android.toggleFloat();rSet()})})())]:[]),
  sRow('Новогоднее оформление','Снег, гирлянда и «жидкое стекло». Смахни снег с панелей пальцем или тапни по логотипу — он осыплется и нарастёт снова',tog('ny')),
  sRow('Компактный вид','Меньше отступов между сообщениями',tog('cmp')),
