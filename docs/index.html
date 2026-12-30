@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GoType 1.4 — GoType-Rabbit и инструкция по всем моделям</title>
+<meta name="description" content="GoType Android 1.4: GoType-Rabbit — собственная ИИ на твоём телефоне (WebGPU), облачные модели, офлайн Mini и агент MaxCode. Полная инструкция по всем моделям.">
+<style>
+:root{--bg:#080d1a;--bg2:#0e1629;--card:#121c33;--card2:#172442;--ln:#263454;--tx:#e8eefc;--mu:#9fb0d0;--ac:#8ab4f8;--ac2:#a78bfa;--ok:#34d399;--warn:#fbbf24;--rd:#f87171}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#1b2a55 0%,transparent 60%),radial-gradient(900px 500px at 0% 5%,#241c4d 0%,transparent 55%),var(--bg);color:var(--tx);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+a{color:var(--ac);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:1140px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:0;z-index:20;background:#080d1ad9;backdrop-filter:blur(14px);border-bottom:1px solid var(--ln)}
+.nav{display:flex;align-items:center;gap:18px;min-height:62px;flex-wrap:wrap}
+.logo{font-weight:800;font-size:19px;letter-spacing:.3px;color:var(--tx);display:flex;align-items:center;gap:9px}
+.logo i{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#080d1a;font-style:normal;font-weight:900}
+.nav a.n{color:var(--mu);font-size:14px;font-weight:600}
+.nav a.n:hover{color:var(--tx);text-decoration:none}
+.nav .sp{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 18px;border-radius:11px;border:1px solid var(--ln);background:var(--card);color:var(--tx);font-weight:700;font-size:14px;cursor:pointer;transition:.15s}
+.btn:hover{background:var(--card2);border-color:var(--ac);text-decoration:none;transform:translateY(-1px)}
+.btn.pri{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#081022;border-color:transparent}
+.btn.sm{padding:7px 13px;font-size:13px}
+.hero{padding:66px 0 46px}
+.tag{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:99px;background:#8ab4f81a;border:1px solid #8ab4f847;color:var(--ac);font-size:13px;font-weight:700}
+h1{font-size:clamp(32px,5vw,56px);line-height:1.12;margin:18px 0 14px;letter-spacing:-1px}
+h1 span{background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:18px;color:var(--mu);max-width:760px;margin:0 0 26px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:40px}
+.stat{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:16px 18px}
+.stat b{display:block;font-size:24px;color:var(--tx)}
+.stat small{color:var(--mu);font-size:13px}
+section{padding:54px 0 6px;scroll-margin-top:76px}
+h2{font-size:clamp(24px,3.2vw,34px);margin:0 0 8px;letter-spacing:-.5px}
+h2 .n{color:var(--ac2);font-weight:700;margin-right:10px}
+.sub{color:var(--mu);margin:0 0 26px;max-width:820px}
+h3{font-size:19px;margin:0 0 10px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:20px}
+.card h3{display:flex;align-items:center;gap:9px}
+.card p{margin:0 0 10px;color:var(--mu);font-size:14.5px}
+.card p:last-child{margin-bottom:0}
+.badge{display:inline-block;padding:3px 9px;border-radius:99px;font-size:11.5px;font-weight:700;letter-spacing:.2px}
+.b-cloud{background:#8ab4f81f;color:var(--ac)}
+.b-dev{background:#34d3991f;color:var(--ok)}
+.b-off{background:#a78bfa1f;color:var(--ac2)}
+.b-gray{background:#9fb0d01f;color:var(--mu)}
+.b-warn{background:#fbbf241f;color:var(--warn)}
+code{font:13px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;background:#0a1122;border:1px solid var(--ln);border-radius:6px;padding:2px 6px;color:#cfe0ff;word-break:break-all}
+.copy{font:inherit;font-size:12px;background:transparent;border:0;color:var(--ac);cursor:pointer;padding:2px 4px;margin-left:4px}
+.copy:hover{text-decoration:underline}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #ffffff0d;font-size:13px}
+.kv:last-child{border-bottom:0}
+.kv span{color:var(--mu)}
+.kv b{text-align:right;font-weight:600}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.f{padding:8px 15px;border-radius:99px;background:var(--card);border:1px solid var(--ln);color:var(--mu);font-weight:700;font-size:13px;cursor:pointer}
+.f.on,.f:hover{background:#8ab4f824;border-color:var(--ac);color:var(--tx)}
+.mcard{display:none}
+.mcard.show{display:block}
+.mcard .top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.mcard .top b{font-size:17px}
+.mcard ul{margin:10px 0 0;padding-left:18px;color:var(--mu);font-size:13.5px}
+.mcard li+li{margin-top:4px}
+.steps{counter-reset:s;display:grid;gap:12px}
+.step{position:relative;background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:18px 20px 18px 62px;counter-increment:s}
+.step:before{content:counter(s);position:absolute;left:18px;top:18px;width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#081022;font-weight:900;display:grid;place-items:center}
+.step b{display:block;margin-bottom:4px}
+.step p{margin:0;color:var(--mu);font-size:14.5px}
+.tblwrap{overflow-x:auto;border:1px solid var(--ln);border-radius:14px;background:var(--card)}
+table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:640px}
+th,td{padding:12px 14px;text-align:left;border-bottom:1px solid #ffffff10;vertical-align:top}
+th{background:var(--card2);color:var(--tx);font-weight:700;font-size:12.5px;text-transform:uppercase;letter-spacing:.4px}
+tr:last-child td{border-bottom:0}
+td{color:var(--mu)}
+td b{color:var(--tx)}
+.picker{display:grid;grid-template-columns:1fr 280px;gap:16px;align-items:end}
+select,input[type=text]{width:100%;padding:11px 13px;border-radius:10px;background:#0a1122;color:var(--tx);border:1px solid var(--ln);font:inherit;font-size:14px}
+select:focus,input:focus{outline:2px solid var(--ac);outline-offset:1px}
+label{display:block;color:var(--mu);font-size:13px;font-weight:700;margin-bottom:7px}
+.pickout{background:linear-gradient(135deg,#182a52,#221c48);border:1px solid var(--ac2);border-radius:14px;padding:16px}
+.pickout .sz{font-size:30px;font-weight:900;color:var(--ac)}
+.pickout small{display:block;color:var(--mu);font-size:12.5px;margin-top:4px}
+details{background:var(--card);border:1px solid var(--ln);border-radius:13px;padding:14px 18px}
+details+details{margin-top:10px}
+summary{cursor:pointer;font-weight:700;color:var(--tx)}
+details p{margin:10px 0 0;color:var(--mu);font-size:14px}
+.flow{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
+.flow .n{flex:1;min-width:190px;background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:16px}
+.flow .n b{display:block;margin-bottom:5px;color:var(--ac)}
+.flow .n span{font-size:13.5px;color:var(--mu)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:6px 11px;border-radius:9px;background:#0a1122;border:1px solid var(--ln);font:13px ui-monospace,Consolas,monospace;color:#cfe0ff}
+.note{border-left:3px solid var(--ac);background:#8ab4f80d;padding:12px 16px;border-radius:0 12px 12px 0;color:var(--mu);font-size:14px;margin-top:14px}
+footer{margin-top:60px;border-top:1px solid var(--ln);padding:28px 0 44px;color:var(--mu);font-size:13px}
+footer .fl{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+@media(max-width:760px){.picker{grid-template-columns:1fr}.nav a.n{display:none}.hero{padding:40px 0 30px}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+  <a class="logo" href="#top"><i>G</i> GoType 1.4</a>
+  <a class="n" href="#models">Все модели</a>
+  <a class="n" href="#rabbit">GoType-Rabbit</a>
+  <a class="n" href="#cloud">Ключи API</a>
+  <a class="n" href="#maxcode">MaxCode</a>
+  <a class="n" href="#settings">Настройки</a>
+  <a class="n" href="#faq">FAQ</a>
+  <span class="sp"></span>
+  <a class="btn pri sm" href="https://github.com/illiakubatko-cell/GoType-Android/releases/download/v1.4/GoType-1.4.apk">Скачать APK</a>
+</div></header>
+
+<div class="wrap" id="top">
+  <div class="hero">
+    <span class="tag">◆ GoType Android 1.4 · versionCode 14 · Android 8+</span>
+    <h1>Чат ИИ с <span>GoType-Rabbit</span><br>прямо на твоём телефоне</h1>
+    <p class="lead"><b>GoType-Rabbit</b> — собственная ИИ на твоём телефоне: работает через WebGPU без ключей, без облака и после первой загрузки — без интернета. Плюс 8 облачных провайдеров, офлайн-помощник GoType Mini и агент MaxCode для работы с кодом.</p>
+    <div class="cta">
+      <a class="btn pri" href="https://github.com/illiakubatko-cell/GoType-Android/releases/download/v1.4/GoType-1.4.apk">⬇ Скачать GoType-1.4.apk</a>
+      <a class="btn" href="https://github.com/illiakubatko-cell/GoType-Android/releases/tag/v1.4">Релиз v1.4</a>
+      <a class="btn" href="https://github.com/illiakubatko-cell/GoType-Android">Исходники на GitHub</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>0.5B–7B</b><small>размеры GoType-Rabbit</small></div>
+      <div class="stat"><b>25</b><small>профилей устройств WebGPU</small></div>
+      <div class="stat"><b>8</b><small>облачных провайдеров</small></div>
+      <div class="stat"><b>2048–8192</b><small>контекст (по умолчанию 4096)</small></div>
+      <div class="stat"><b>24</b><small>инструмента MaxCode</small></div>
+    </div>
+  </div>
+
+  <section id="start">
+    <h2><span class="n">01</span>Быстрый старт</h2>
+    <p class="sub">Установка занимает минуту: ключи и настройки не нужны, чтобы начать общаться с локальной и офлайн-моделью.</p>
+    <div class="steps">
+      <div class="step"><b>Установите APK</b><p>Скачайте <code>GoType-1.4.apk</code> из <a href="https://github.com/illiakubatko-cell/GoType-Android/releases/tag/v1.4">релиза v1.4</a> и разрешите установку из этого источника. Минимальная версия — Android 8.0 (API 26).</p></div>
+      <div class="step"><b>Начните чат сразу</b><p><b>GoType Mini</b> отвечает мгновенно без сети и ключей. <b>GoType-Rabbit</b> при первом сообщении один раз скачает веса модели (нужен интернет), после чего работает из кэша.</p></div>
+      <div class="step"><b>Добавьте облачные ключи при желании</b><p>Откройте <b>Модели и ключи</b> → вставьте ключ провайдера в поле «API-ключ» → включите галочку. Ключ хранится только на устройстве.</p></div>
+      <div class="step"><b>Выберите профиль устройства</b><p>В <b>Настройки → WebGPU · устройства</b> можно оставить «Авто» или выбрать свой телефон из 25 профилей и задать размер контекста.</p></div>
+    </div>
+    <div class="note">Разрешения: <b>Интернет</b> — для API и первой загрузки модели; <b>доступ к папке</b> — если выбрали проект для MaxCode; <b>Поверх других приложений</b> — для плавающего окна. На iOS открывайте страницу в Safari 26+.</div>
+  </section>
+
+  <section id="models">
+    <h2><span class="n">02</span>Все модели: карта и инструкция</h2>
+    <p class="sub">Список в «Модели и ключи» работает по приоритету сверху вниз: кнопки <code>↑</code> / <code>↓</code> меняют порядок, галочка включает строку, <code>✕</code> удаляет. Нового провайдера добавляет кнопка «Добавить».</p>
+    <div class="filters" id="filters">
+      <button class="f on" data-f="all">Все модели (10)</button>
+      <button class="f" data-f="cloud">Облачные (8)</button>
+      <button class="f" data-f="device">На устройстве (1 + CPU)</button>
+      <button class="f" data-f="off">Офлайн (1)</button>
+    </div>
+    <div class="grid g2" id="mgrid">
+
+      <div class="card mcard" data-t="cloud"><div class="top"><b>Claude</b><span class="badge b-cloud">Anthropic · ключ</span></div>
+        <div class="kv"><span>Модель по умолчанию</span><b><code>claude-sonnet-5-6</code><button class="copy" data-c="claude-sonnet-5-6">копировать</button></b></div>
+        <div class="kv"><span>Адрес API</span><b><code>https://api.anthropic.com/v1</code></b></div>
+        <p>Запрос идёт на <code>/messages</code> с заголовком <code>x-api-key</code>. Ключ: console.anthropic.com → API Keys.</p></div>
+
+      <div class="card mcard" data-t="cloud"><div class="top"><b>ChatGPT</b><span class="badge b-cloud">OpenAI · ключ</span></div>
+        <div class="kv"><span>Модель по умолчанию</span><b><code>gpt-6.3-astra</code><button class="copy" data-c="gpt-6.3-astra">копировать</button></b></div>
+        <div class="kv"><span>Адрес API</span><b><code>https://api.openai.com/v1</code></b></div>
+        <p>Стандартный <code>/chat/completions</code> с <code>Authorization: Bearer</code>. Ключ: platform.openai.com → API Keys.</p></div>
+
+      <div class="card mcard" data-t="cloud"><div class="top"><b>Gemini</b><span class="badge b-cloud">Google · ключ</span></div>
+        <div class="kv"><span>Модель по умолчанию</span><b><code>gemini-pro-latest</code><button class="copy" data-c="gemini-pro-latest">копировать</button></b></div>
+        <div class="kv"><span>Адрес API</span><b><code>https://generativelanguage.googleapis.com/v1beta</code></b></div>
+        <p>Запрос на <code>/models/{модель}:streamGenerateContent?alt=sse</code> с <code>x-goog-api-key</code>. Ключ: aistudio.google.com.</p></div>
+
+      <div class="card mcard" data-t="cloud"><div class="top"><b>DeepSeek</b><span class="badge b-cloud">OpenAI-совместимый · ключ</span></div>
+        <div class="kv"><span>Модель по умолчанию</span><b><code>deepseek-chat</code><button class="copy" data-c="deepseek-chat">копировать</button></b></div>
+        <div class="kv"><span>Адрес API</span><b><code>https://api.deepseek.com/v1</code></b></div>
+        <p>Ключ: platform.deepseek.com → API Keys. Хорош для кода и длинных диалогов.</p></div>
+
+      <div class="card mcard" data-t="cloud"><div class="top"><b>Mistral</b><span class="badge b-cloud">OpenAI-совместимый · ключ</span></div>
+        <div class="kv"><span>Модель по умолчанию</span><b><code>mistral-large-latest</code><button class="copy" data-c="mistral-large-latest">копировать</button></b></div>
+        <div class="kv"><span>Адрес API</span><b><code>https://api.mistral.ai/v1</code></b></div>
+        <p>Ключ: console.mistral.ai → API Keys.</p></div>
+
+      <div class="card mcard" data-t="cloud"><div class="top"><b>Groq</b><span class="badge b-cloud">быстро · есть бесплатный</span></div>
+        <div class="kv"><span>Модель по умолчанию</span><b><code>openai/gpt-oss-120b</code><button class="copy" data-c="openai/gpt-oss-120b">копировать</button></b></div>
+        <div class="kv"><span>Адрес API</span><b><code>https://api.groq.com/openai/v1</code></b></div>
+        <p>Ключ: console.groq.com → API Keys. Очень быстрый потоковый ответ.</p></div>
+
+      <div class="card mcard" data-t="cloud"><div class="top"><b>OpenRouter</b><span class="badge b-cloud">есть бесплатные</span></div>
+        <div class="kv"><span>Модель по умолчанию</span><b><code>openai/gpt-oss-120b:free</code><button class="copy" data-c="openai/gpt-oss-120b:free">копировать</button></b></div>
+        <div class="kv"><span>Адрес API</span><b><code>https://openrouter.ai/api/v1</code></b></div>
+        <p>Ключ: openrouter.ai/keys. Модели с суффиксом <code>:free</code> доступны бесплатно с ограничениями по частоте.</p></div>
+
+      <div class="card mcard" data-t="cloud"><div class="top"><b>Свой OpenAI-совместимый</b><span class="badge b-gray">свой сервер</span></div>
+        <div class="kv"><span>Адрес API</span><b>ваш URL с <code>/v1</code></b></div>
+        <div class="kv"><span>Модель / ключ</span><b>вводите вручную</b></div>
+        <p>Подходит для <b>Ollama</b>, <b>LM Studio</b>, <b>vLLM</b>, локального прокси. Пример адреса: <code>http://192.168.1.10:11434/v1</code> (эмулятор Android: <code>http://10.0.2.2:11434/v1</code>). Ключ можно оставить пустым, если сервер его не требует.</p></div>
+
+      <div class="card mcard" data-t="device"><div class="top"><b>GoType-Rabbit</b><span class="badge b-dev">на устройстве · без ключа</span></div>
+        <div class="kv"><span>Движок</span><b>WebGPU (WebLLM), кэш браузера</b></div>
+        <div class="kv"><span>Размеры</span><b>7B / 3B / 1.5B / 0.5B</b></div>
+        <p>Собственная ИИ на твоём телефоне: подбирает размер по профилю устройства, при нехватке памяти переходит к меньшей, а без WebGPU — к лёгкой CPU-версии 0.5B (WASM). См. <a href="#rabbit">подробную инструкцию</a>.</p></div>
+
+      <div class="card mcard" data-t="off"><div class="top"><b>GoType Mini</b><span class="badge b-off">офлайн · без нейросети</span></div>
+        <div class="kv"><span>Режим</span><b>правила + база знаний</b></div>
+        <div class="kv"><span>Ключ / сеть</span><b>не нужны</b></div>
+        <p>Мгновенно считает, переводит единицы, знает даты, столицы, факты, играет и помнит заметки. Всегда работает как запасной вариант. См. <a href="#mini">примеры команд</a>.</p></div>
+
+    </div>
+    <div class="note"><b>Пошагово для облачной модели:</b> «Модели и ключи» → найти строку (или «Добавить») → вставить ключ в «API-ключ» → при необходимости изменить идентификатор модели → включить галочку → поставить выше в списке → отправить сообщение. Статус рядом с названием показывает: <code>готов</code>, <code>нет ключа</code>, <code>ключ не подошёл</code>, <code>лимит исчерпан</code>, <code>лимит запросов</code>, <code>сбой</code>.</div>
+  </section>
+
+  <section id="rabbit">
+    <h2><span class="n">03</span>GoType-Rabbit — инструкция</h2>
+    <p class="sub">Локальная модель работает через WebGPU прямо на устройстве: без ключей, без отправки диалога в облако. Первая загрузка скачивает веса один раз, затем модель берётся из кэша.</p>
+    <div class="grid g4">
+      <div class="card"><span class="badge b-dev">7B</span><h3 style="margin-top:10px">Максимум качества</h3><p>ПК (RTX / Radeon / Intel Arc), iPad и Mac на Apple Silicon. Нужен запас оперативной памяти.</p></div>
+      <div class="card"><span class="badge b-dev">3B</span><h3 style="margin-top:10px">Баланс</h3><p>Флагманские телефоны: Snapdragon 8 Elite / Gen 3, Tensor G4/G5, Dimensity 9400, A18/A19.</p></div>
+      <div class="card"><span class="badge b-dev">1.5B</span><h3 style="margin-top:10px">Компромисс</h3><p>Snapdragon 8 Gen 2, Tensor G3, A16/A17, Nothing Phone (3) и похожие устройства.</p></div>
+      <div class="card"><span class="badge b-dev">0.5B</span><h3 style="margin-top:10px">Самый лёгкий</h3><p>Запасной профиль, Android WebView без подходящего GPU; также единственный размер на iOS.</p></div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h3>Подбор размера по устройству</h3>
+      <div class="picker">
+        <div><label for="dev">Выберите устройство из списка 25 профилей</label><select id="dev"></select></div>
+        <div class="pickout"><div>Рекомендуется</div><div class="sz" id="sz">3B</div><small id="why"></small></div>
+      </div>
+      <div class="note" style="margin-top:16px">В приложении этот выбор находится в <b>Настройки → WebGPU · устройства</b>. Включён «Авто» — профиль определяется через <code>Android.deviceInfo()</code> и строку WebGPU-адаптера; строка под списком показывает живой результат <code>navigator.gpu.requestAdapter()</code> и поддержку <code>shader-f16</code>. Если <code>shader-f16</code> нет, приложение само переходит на <code>f32</code>-вариант.</div>
+    </div>
+
+    <div class="steps" style="margin-top:16px">
+      <div class="step"><b>Откройте Настройки → WebGPU · устройства</b><p>Выберите профиль устройства (или «Авто») и, при желании, модель вручную: авто, 7B, 3B, 1.5B или 0.5B.</p></div>
+      <div class="step"><b>Задайте размер контекста</b><p>2048 (короткий), <b>4096 (рекомендуется)</b>, 6144 или 8192 (нужно больше памяти). История автоматически подрезается под бюджет контекста.</p></div>
+      <div class="step"><b>Напишите первое сообщение</b><p>Показывается процент загрузки и текущий этап подготовки. После 100% подготовка может ещё продолжаться — это нормально.</p></div>
+      <div class="step"><b>Пользуйтесь кэшем</b><p>Повторный запуск начинается с <b>последней использованной модели из кэша</b>, без повторного скачивания. При сбое приложение пробует меньшую модель, а без WebGPU — CPU-версию 0.5B.</p></div>
+    </div>
+    <div class="note"><b>iOS:</b> требуется Safari 26+ и доступна только модель 0.5B. <b>Сброс:</b> кнопка «Сбросить отметки ошибок модели» в настройках очищает список сбойных моделей, флаг «модель в работе» и статусы лимитов.</div>
+  </section>
+
+  <section id="cloud">
+    <h2><span class="n">04</span>Облачные ключи и таблица API</h2>
+    <p class="sub">Все ключи и чаты хранятся локально в <code>localStorage</code> на устройстве; запросы идут напрямую от телефона к серверу провайдера.</p>
+    <div class="tblwrap"><table>
+      <thead><tr><th>Провайдер</th><th>Модель по умолчанию</th><th>Адрес API</th><th>Где взять ключ</th></tr></thead>
+      <tbody>
+        <tr><td><b>Claude</b></td><td><code>claude-sonnet-5-6</code></td><td><code>api.anthropic.com/v1</code></td><td>console.anthropic.com</td></tr>
+        <tr><td><b>ChatGPT</b></td><td><code>gpt-6.3-astra</code></td><td><code>api.openai.com/v1</code></td><td>platform.openai.com</td></tr>
+        <tr><td><b>Gemini</b></td><td><code>gemini-pro-latest</code></td><td><code>generativelanguage.googleapis.com/v1beta</code></td><td>aistudio.google.com</td></tr>
+        <tr><td><b>DeepSeek</b></td><td><code>deepseek-chat</code></td><td><code>api.deepseek.com/v1</code></td><td>platform.deepseek.com</td></tr>
+        <tr><td><b>Mistral</b></td><td><code>mistral-large-latest</code></td><td><code>api.mistral.ai/v1</code></td><td>console.mistral.ai</td></tr>
+        <tr><td><b>Groq</b></td><td><code>openai/gpt-oss-120b</code></td><td><code>api.groq.com/openai/v1</code></td><td>console.groq.com</td></tr>
+        <tr><td><b>OpenRouter</b></td><td><code>openai/gpt-oss-120b:free</code></td><td><code>openrouter.ai/api/v1</code></td><td>openrouter.ai/keys</td></tr>
+        <tr><td><b>Свой сервер</b></td><td>имя модели на сервере</td><td><code>http://…:порт/v1</code></td><td>не требуется / свой</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note">Если ключ вернул 401/403, строка на время помечается «ключ не подошёл»; при 429 выдерживается пауза до <code>Retry-After</code>; при исчерпании квоты — около 30 минут. После исправления нажмите <b>«Сбросить статусы лимитов»</b> в «Модели и ключи».</div>
+  </section>
+
+  <section id="mini">
+    <h2><span class="n">05</span>GoType Mini и автопереключение</h2>
+    <p class="sub">Офлайн-помощник не требует ничего и подхватывает диалог, когда облачные модели недоступны.</p>
+    <div class="card"><h3>Примеры запросов к GoType Mini</h3><div class="chips">
+      <span class="chip">12*(3+4)</span><span class="chip">15% от 200</span><span class="chip">10 км в мили</span>
+      <span class="chip">день недели 01.01.2030</span><span class="chip">корень из 144</span><span class="chip">2024 в римские</span>
+      <span class="chip">запомни: люблю чай</span><span class="chip">выучи: привет => Привет-привет!</span>
+      <span class="chip">придумай пароль 16</span><span class="chip">угадай число</span><span class="chip">что такое блокчейн</span>
+    </div></div>
+    <h3 style="margin:26px 0 12px">Как работает цепочка моделей</h3>
+    <div class="flow">
+      <div class="n"><b>1. Приоритет</b><span>Берётся первая включённая готовая модель из списка сверху вниз.</span></div>
+      <div class="n"><b>2. Контекст</b><span>Ей передаётся история диалога и общая «Память».</span></div>
+      <div class="n"><b>3. Ошибка → следующая модель</b><span>При лимите, неверном ключе или сбое ставится пауза и вставляется заметка «⚠ ... → переключаюсь на ...».</span></div>
+      <div class="n"><b>4. Продолжение</b><span>Следующая модель получает ту же историю и память; ответ не теряется.</span></div>
+    </div>
+  </section>
+
+  <section id="maxcode">
+    <h2><span class="n">06</span>Режим MaxCode и инструменты</h2>
+    <p class="sub">Переключатель «Чат / MaxCode» вверху слева включает агента с отдельным списком чатов и инструментами для кода и устройства.</p>
+    <div class="steps">
+      <div class="step"><b>Выберите папку проекта</b><p>Попросите «выбери папку проекта» или вызовите <code>project_folder {}</code> — откроется системный выбор папки Android, доступ сохранится.</p></div>
+      <div class="step"><b>Изучите проект</b><p>Инструменты <code>project_list</code>, <code>project_read</code>, <code>project_search</code> читают файлы (текстовые до 2 МБ).</p></div>
+      <div class="step"><b>Внесите изменения</b><p><code>project_patch</code> заменяет ровно одно совпадение, <code>project_write</code> записывает файл целиком. <b>Перед каждой записью Android показывает подтверждение.</b></p></div>
+      <div class="step"><b>Проверьте код</b><p><code>write_file</code> + <code>run_js</code> выполняют JavaScript в Web Worker (без DOM, до 10 сек.) и возвращают вывод; файлы доступны в «Настройки → Файлы MaxCode».</p></div>
+    </div>
+    <div class="tblwrap" style="margin-top:16px"><table>
+      <thead><tr><th>Группа</th><th>Инструменты</th><th>Что делают</th></tr></thead>
+      <tbody>
+        <tr><td><b>Папка проекта</b> (Android)</td><td><code>project_folder</code> <code>project_list</code> <code>project_read</code> <code>project_search</code> <code>project_write</code> <code>project_patch</code></td><td>выбор папки, чтение, поиск и подтверждённая запись файлов</td></tr>
+        <tr><td><b>Виртуальные файлы</b></td><td><code>write_file</code> <code>read_file</code> <code>list_files</code> <code>run_js</code></td><td>файлы в приложении и выполнение JS с выводом</td></tr>
+        <tr><td><b>Вычисления</b></td><td><code>datetime</code> <code>calc</code></td><td>дата/время и безопасный расчёт выражения</td></tr>
+        <tr><td><b>Устройство</b></td><td><code>open_app</code> <code>open_url</code> <code>map</code> <code>copy</code> <code>battery</code></td><td>открыть приложение, ссылку, карту, скопировать текст, заряд</td></tr>
+        <tr><td><b>Таймеры</b></td><td><code>set_alarm</code> <code>set_timer</code> <code>flashlight</code></td><td>будильник, таймер, фонарик (с подтверждением)</td></tr>
+        <tr><td><b>Связь и код</b></td><td><code>dial</code> <code>sms</code> <code>pydroid</code></td><td>набор номера, SMS с текстом, передача .py в Pydroid 3</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note">Удаление файлов и запуск произвольных команд оболочки <b>не поддерживаются</b>. Звонок и отправку SMS начинает сам пользователь; запуск Python-файла — в Pydroid 3.</div>
+  </section>
+
+  <section id="settings">
+    <h2><span class="n">07</span>Настройки и персонализация</h2>
+    <div class="tblwrap"><table>
+      <thead><tr><th>Пункт</th><th>Назначение</th></tr></thead>
+      <tbody>
+        <tr><td><b>Тема / Цвет акцента / Размер текста</b></td><td>авто, светлая, тёмная; 5 цветов; S / M / L / XL</td></tr>
+        <tr><td><b>WebGPU · устройства</b></td><td>25 профилей, ручной выбор модели, контекст 2048–8192, живая проверка адаптера, сброс ошибок</td></tr>
+        <tr><td><b>Плавающее окно</b></td><td>GoType поверх других приложений (разрешение «Поверх других приложений»)</td></tr>
+        <tr><td><b>Твоё имя / Длина ответов / Свои инструкции</b></td><td>общие для всех подключённых моделей</td></tr>
+        <tr><td><b>Память</b></td><td>заметки, которые видит любая модель в любом чате; «запомни …» в чате добавляет их автоматически</td></tr>
+        <tr><td><b>Подсказки-кнопки / Скорость печати Mini</b></td><td>быстрые ответы и анимация для GoType Mini</td></tr>
+        <tr><td><b>Enter отправляет / Язык голоса</b></td><td>на ПК (Shift+Enter — новая строка); RU / EN / UA</td></tr>
+        <tr><td><b>Новогоднее / Компактный вид</b></td><td>снег, гирлянда, «жидкое стекло»; уменьшенные отступы</td></tr>
+        <tr><td><b>Экспорт чатов / Удалить все чаты</b></td><td>файл <code>gotype-chats.txt</code> или полная очистка</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="faq">
+    <h2><span class="n">08</span>Частые вопросы</h2>
+    <details><summary>«Все модели сейчас недоступны» — что делать?</summary><p>Проверьте ключ и галочку в «Модели и ключи», затем нажмите «Сбросить статусы лимитов». Без ключей всегда работают GoType Mini и GoType-Rabbit.</p></details>
+    <details><summary>Почему GoType-Rabbit долго загружается при первом запуске?</summary><p>Веса модели (от ~300 МБ до нескольких ГБ для 7B) скачиваются один раз с CDN и кэшируются. Добавьте WebView в исключения экономии трафика и не закрывайте приложение во время загрузки. Повторный запуск поднимает последнюю использованную модель из кэша.</p></details>
+    <details><summary>На телефоне нет WebGPU — будет ли локальная ИИ?</summary><p>Да: приложение автоматически переходит к лёгкой CPU-версии 0.5B на WASM (скачивается один раз, отвечает медленнее). Для WebGPU на Android нужен WebView 121+, на iOS — Safari 26+.</p></details>
+    <details><summary>Модель всё время переключается на меньшую</summary><p>Уменьшите контекст до 2048–4096 или выберите профиль с меньшим размером модели; кнопка «Сбросить отметки ошибок модели» очищает накопленные отметки сбоев.</p></details>
+    <details><summary>Ключ не подошёл (401/403)</summary><p>Проверьте ключ, выбранного провайдера и тариф; после исправления сбросьте статусы лимитов в «Модели и ключи».</p></details>
+    <details><summary>Где хранятся ключи и переписка?</summary><p>Только локально в <code>localStorage</code> на этом устройстве; облачные запросы идут напрямую к выбранному провайдеру. Экспорт чатов — кнопка «Экспорт чатов» в настройках.</p></details>
+  </section>
+
+  <footer><div class="fl">
+    <div>GoType Android 1.4 (versionCode 14) · Разработано DfuoL333 · GoType-Rabbit — собственная ИИ на твоём телефоне</div>
+    <div><a href="https://github.com/illiakubatko-cell/GoType-Android">Репозиторий</a> · <a href="https://github.com/illiakubatko-cell/GoType-Android/releases/tag/v1.4">Релиз v1.4</a> · <a href="https://github.com/illiakubatko-cell/GoType-Android/blob/main/README.md">README</a></div>
+  </div></footer>
+</div>
+
+<script>
+const DEV=[
+ ['Авто · определить устройство','',''],
+ ['Samsung Galaxy S26 / S26+ / S26 Ultra','Snapdragon 8 Elite Gen 5 · Exynos 2600','3'],
+ ['Samsung Galaxy S25 / S25+ / S25 Ultra','Snapdragon 8 Elite · Adreno 830','3'],
+ ['Samsung Galaxy S24 / S24+ / S24 Ultra','Snapdragon 8 Gen 3 · Adreno 750 / Exynos 2400','3'],
+ ['Samsung Galaxy S23 / S23+ / S23 Ultra','Snapdragon 8 Gen 2 · Adreno 740','1'],
+ ['Samsung Galaxy Z Fold 7 / Flip 7','Snapdragon 8 Elite · Adreno 830','3'],
+ ['Samsung Galaxy Z Fold 6 / Flip 6','Snapdragon 8 Gen 3 · Adreno 750','3'],
+ ['Google Pixel 10 / 10 Pro / 10 Pro XL','Tensor G5 · Mali-G725','3'],
+ ['Google Pixel 9 / 9 Pro / 9 Pro XL','Tensor G4 · Mali-G715','3'],
+ ['Google Pixel 8 / 8 Pro','Tensor G3 · Mali-G715','1'],
+ ['Xiaomi 15 / 15 Ultra / 15 Pro','Snapdragon 8 Elite · Adreno 830','3'],
+ ['Xiaomi 14 / 14 Ultra / 14T Pro','Snapdragon 8 Gen 3 · Dimensity 9300+','3'],
+ ['OnePlus 13 / 13 Pro','Snapdragon 8 Elite · Adreno 830','3'],
+ ['OnePlus 12','Snapdragon 8 Gen 3 · Adreno 750','3'],
+ ['OPPO Find X8 / X8 Pro','Dimensity 9400 · Immortalis-G925','3'],
+ ['vivo X200 / X200 Pro','Dimensity 9400 · Immortalis-G925','3'],
+ ['ASUS ROG Phone 9 / 9 Pro','Snapdragon 8 Elite · Adreno 830','3'],
+ ['realme GT 7 Pro / iQOO 13','Snapdragon 8 Elite · Adreno 830','3'],
+ ['Honor Magic 7 / 7 Pro','Snapdragon 8 Elite · Adreno 830','3'],
+ ['Nothing Phone (3)','Snapdragon 8s Gen 4 · Adreno 825','1'],
+ ['iPhone 17 / 17 Pro / 17 Pro Max','A19 / A19 Pro · Safari 26+','3'],
+ ['iPhone 16 / 16 Pro / 16 Pro Max','A18 / A18 Pro · Safari 26+','3'],
+ ['iPhone 15 / 15 Pro / 15 Pro Max','A16 / A17 Pro · Safari 26+','1'],
+ ['iPad Pro / iPad Air (Apple Silicon)','M2 / M3 / M4 · iPadOS 26+ Safari','7'],
+ ['Windows / Linux ПК','RTX / Radeon RX / Intel Arc · Chrome, Edge','7'],
+ ['Mac на Apple Silicon','M1 / M2 / M3 / M4 · Chrome, Safari 26+','7']
+];
+const SZ={'7':'7B','3':'3B','1':'1.5B','0':'0.5B'};
+const sel=document.getElementById('dev');
+DEV.forEach((d,i)=>{const o=document.createElement('option');o.value=i;o.textContent=d[0]+(d[1]?' — '+d[1]:'');sel.append(o)});
+function pick(){const d=DEV[+sel.value];const s=d[2]?SZ[d[2]]:'по устройству';document.getElementById('sz').textContent=s;document.getElementById('why').textContent=d[2]?(d[1]+' · профиль GoType-Rabbit '+s):'автоопределение через Android.deviceInfo() и WebGPU-адаптер';}
+sel.onchange=pick;pick();
+document.getElementById('filters').onclick=e=>{const b=e.target.closest('.f');if(!b)return;document.querySelectorAll('.f').forEach(x=>x.classList.toggle('on',x===b));const f=b.dataset.f;document.querySelectorAll('.mcard').forEach(c=>c.classList.toggle('show',f==='all'||c.dataset.t===f));};
+document.querySelectorAll('.f')[0].click();
+document.addEventListener('click',e=>{const b=e.target.closest('.copy');if(!b)return;navigator.clipboard.writeText(b.dataset.c).then(()=>{const old=b.textContent;b.textContent='скопировано ✓';setTimeout(()=>b.textContent=old,1200)})});
+</script>
+</body>
+</html>
