@@ -1,14 +1,14 @@
-# GoType Android — 1.4
+﻿# GoType Android — 1.4.1 (оптимизация для старых устройств)
 
 **GoType** — Android-приложение с чатом ИИ, собственной локальной моделью **GoType-Rabbit** и агентом **MaxCode** для работы с кодом и файлами проекта.
 
 > 🌐 **[Открыть интерактивную страницу с полной инструкцией по всем моделям →](https://illiakubatko-cell.github.io/GoType-Android/)** — карта моделей, подбор размера GoType-Rabbit по устройству, таблица API-ключей, MaxCode и FAQ.
 >
-> 📦 **[Скачать GoType-1.4.apk](https://github.com/illiakubatko-cell/GoType-Android/releases/download/v1.4/GoType-1.4.apk)** · [Релиз v1.4](https://github.com/illiakubatko-cell/GoType-Android/releases/tag/v1.4)
+> 📦 **[Скачать GoType-1.4.1.apk](https://github.com/illiakubatko-cell/GoType-Android/releases/download/v1.4.1/GoType-1.4.1.apk)** · [Релиз v1.4.1](https://github.com/illiakubatko-cell/GoType-Android/releases/tag/v1.4.1)
 
 | | |
 |---|---|
-| Версия | **1.4** (`versionCode 14`) |
+| Версия | **1.4.1** (`versionCode 15`) |
 | Android | 8.0 (API 26) и новее |
 | Локальная ИИ | **GoType-Rabbit** (WebGPU на устройстве, 0.5B–7B) + лёгкая CPU-версия |
 | Облачные провайдеры | Claude, ChatGPT, Gemini, DeepSeek, Mistral, Groq, OpenRouter, свой OpenAI-совместимый API |
@@ -36,7 +36,7 @@
 
 ## Быстрый старт
 
-1. Скачайте **`GoType-1.4.apk`** из [релиза v1.4](https://github.com/illiakubatko-cell/GoType-Android/releases/tag/v1.4) и установите его на Android 8+.
+1. Скачайте **`GoType-1.4.1.apk`** из [релиза v1.4.1](https://github.com/illiakubatko-cell/GoType-Android/releases/tag/v1.4.1) и установите его на Android 8+.
 2. При первом запуске доступны **GoType Mini** (работает сразу, без интернета) и **GoType-Rabbit** (модель скачивается один раз при первом обращении).
 3. Чтобы подключить облачную модель, откройте **Модели и ключи**, вставьте API-ключ в соответствующую строку и включите галочку.
 4. Для работы с реальным проектом переключитесь на **MaxCode** и выберите папку проекта через `project_folder`.
@@ -213,6 +213,7 @@
 | Пункт | Что делает |
 |---|---|
 | **Тема**, **Цвет акцента**, **Размер текста** (S/M/L/XL) | внешний вид |
+| **Режим производительности** (Авто / Экономия / Максимум) | «Авто» сам снижает эффекты на слабых/старых устройствах (мало RAM/ядер, старый Android). «Экономия» отключает снег, blur, анимации и тяжёлые декорации; «Максимум» оставляет всё включённым |
 | **WebGPU · устройства** | профиль устройства, выбор модели GoType-Rabbit, контекст 2048–8192, живая проверка адаптера, сброс отметок ошибок |
 | **Плавающее окно** | GoType остаётся поверх других приложений (нужно разрешение «Поверх других приложений») |
 | **Новогоднее оформление** | снег, гирлянда, «жидкое стекло»; смахните снег или тапните по логотипу |
@@ -245,7 +246,7 @@
 
 Проверка качества перед сборкой: `gradle --offline lintDebug assembleDebug` (0 ошибок Android Lint).
 
-Чистый исходный архив без папок сборки доступен в [релизе v1.4](https://github.com/illiakubatko-cell/GoType-Android/releases/tag/v1.4) как `GoType-1.4.zip`.
+Чистый исходный архив без папок сборки доступен в [релизе v1.4.1](https://github.com/illiakubatko-cell/GoType-Android/releases/tag/v1.4.1) как `GoType-1.4.1.zip`.
 
 ## Библиотеки
 
@@ -258,4 +259,4 @@
 
 ---
 
-Разработано DfuoL333 · Версия 1.4 (`versionCode 14`)
+Разработано DfuoL333 · версия 1.4.1 (`versionCode 15`, оптимизация для старых устройств)
